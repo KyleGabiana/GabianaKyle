@@ -1,0 +1,2515 @@
+{% load static %}
+<!doctype html>
+<html lang="en" class="student-home-page">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F2257">
+    <title>Student Dashboard | CEC Library</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/student.css' %}">
+</head>
+<body class="student-home-page" hidden>
+    <header class="site-header" id="top">
+        <a class="brand" href="#top" aria-label="Cebu Eastern College Library dashboard">
+            <img class="logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+            <span class="brand-copy">
+                <strong>CEBU EASTERN COLLEGE</strong>
+                <span>LIBRARY</span>
+            </span>
+        </a>
+
+        <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+            <a href="#top" aria-current="page">Dashboard</a>
+            <a href="{% url 'landing' %}#catalog">Catalog</a>
+            <a href="#loans">My Loans</a>
+            <a href="#reservations">Reservations</a>
+            <a href="{% url 'student_profile' %}" id="profileNavButton">Profile</a>
+        </nav>
+
+        <div class="profile-area" id="profile">
+            <div class="profile-menu">
+                <button class="profile-trigger" id="profileButton" type="button" aria-expanded="false" aria-controls="profileMenu">
+                    <span class="profile-photo" aria-hidden="true"></span>
+                    <span class="profile-copy">
+                        <strong id="studentName">Student</strong>
+                        <span id="studentIdLabel">Student ID</span>
+                    </span>
+                    <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div class="profile-dropdown" id="profileMenu" hidden>
+                    <a href="{% url 'student_profile' %}?edit=1">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Edit Profile
+                    </a>
+                </div>
+            </div>
+            <div class="notification-menu" id="notificationMenu">
+                <button class="notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="notification-badge" id="notificationBadge" aria-hidden="true" hidden></span>
+                </button>
+                <section class="notification-panel" id="notificationPanel" aria-label="Notifications" hidden>
+                    <div class="notification-panel-head">
+                        <h2>Notifications</h2>
+                        <button class="notification-mark-all" id="markAllNotificationsRead" type="button">Mark all as read</button>
+                    </div>
+                    <div class="notification-tabs" role="tablist" aria-label="Notification filter">
+                        <button id="allNotificationsTab" type="button" role="tab" aria-selected="true" aria-controls="notificationList">All</button>
+                        <button id="unreadNotificationsTab" type="button" role="tab" aria-selected="false" aria-controls="notificationList" tabindex="-1">Unread</button>
+                    </div>
+                    <ul class="notification-list" id="notificationList" role="tabpanel" aria-labelledby="allNotificationsTab"></ul>
+                    <p class="notification-empty" id="notificationEmpty" hidden>No new notifications.</p>
+                </section>
+            </div>
+            <div class="settings-menu" id="settingsMenuContainer">
+                <button class="notification-button settings-button" id="settingsButton" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsDropdown">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="m19 15 .2.2a1.8 1.8 0 0 1-2.5 2.5l-.2-.2a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.2.2a1.8 1.8 0 0 1-2.5-2.5l.2-.2a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.2-.2a1.8 1.8 0 0 1 2.5-2.5l.2.2a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.2-.2a1.8 1.8 0 0 1 2.5 2.5l-.2.2a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div class="settings-dropdown" id="settingsDropdown" hidden>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button id="logoutButton" type="submit">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
+            <span class="menu-lines" aria-hidden="true"></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="dashboard">
+            <section class="welcome-panel" aria-labelledby="welcomeTitle">
+                <div class="welcome-copy">
+                    <h1 id="welcomeTitle">Welcome back!</h1>
+                    <p id="studentDetails">Cebu Eastern College</p>
+                </div>
+                <div class="banner-emblems" aria-hidden="true">
+                    <span class="emblem-placeholder"></span>
+                    <span class="emblem-placeholder"></span>
+                    <span class="emblem-placeholder"></span>
+                </div>
+                <form class="search-form" id="dashboardSearch" role="search">
+                    <label class="visually-hidden" for="catalogSearch">Search the library catalog</label>
+                    <input id="catalogSearch" type="search" placeholder="Search the library catalog: books, e-resources, journals, thesis..." autocomplete="off">
+                    <button type="submit">Search</button>
+                </form>
+                <div class="filter-row" role="group" aria-label="Filter library items">
+                    <button class="filter-pill" type="button" data-filter="all" aria-pressed="true">All</button>
+                    <button class="filter-pill" type="button" data-filter="books" aria-pressed="false">Books</button>
+                    <button class="filter-pill" type="button" data-filter="ebooks" aria-pressed="false">E-Books</button>
+                    <button class="filter-pill" type="button" data-filter="journals" aria-pressed="false">Journals</button>
+                    <button class="filter-pill" type="button" data-filter="research-papers" aria-pressed="false">Research Papers</button>
+                </div>
+            </section>
+            <p class="dashboard-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+
+            <section class="summary-grid" aria-label="Library account summary">
+                <article class="summary-card">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17ZM5 18.5A2.5 2.5 0 0 1 7.5 16H20M9 6h7M9 9h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="summary-info">
+                        <span class="summary-label">Books Borrowed</span>
+                        <span class="summary-value-line"><strong class="summary-value" id="booksBorrowedCount">0</strong></span>
+                        <span class="summary-note">Currently on loan</span>
+                    </span>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 10 18H2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="summary-info">
+                        <span class="summary-label">Due Soon</span>
+                        <span class="summary-value-line"><strong class="summary-value" id="dueSoonCount">0</strong><span class="attention-badge" id="dueSoonBadge" hidden>Attention</span></span>
+                        <span class="summary-note" id="dueSoonNote">No items due soon</span>
+                    </span>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v15l-7-4-7 4V5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9h6M9 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="summary-info">
+                        <span class="summary-label">Active Reservations</span>
+                        <span class="summary-value-line"><strong class="summary-value" id="reservationCount">0</strong></span>
+                        <span class="summary-note" id="reservationSummary">No active reservations</span>
+                    </span>
+                </article>
+            </section>
+
+            <div class="content-grid">
+                <section class="panel" id="loans" aria-labelledby="loansTitle">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 class="section-title" id="loansTitle">Currently Borrowed Books</h2>
+                            <p class="section-kicker">Track your active loans and due dates.</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="loan-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Title &amp; Author</th>
+                                    <th scope="col">Borrowed On</th>
+                                    <th scope="col">Due Date</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loanRows"></tbody>
+                        </table>
+                    </div>
+                    <p class="loan-empty" id="loanEmpty" hidden>No borrowed books match this filter.</p>
+                    <div class="loans-footer"><a class="gold-link" id="allLoansLink" href="#loans">View All Loans (0) <span aria-hidden="true">→</span></a></div>
+                </section>
+
+                <section class="panel quick-panel" id="quick-actions" aria-labelledby="quickActionsTitle">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 class="section-title" id="quickActionsTitle">Quick Actions</h2>
+                            <p class="section-kicker">What would you like to do today?</p>
+                        </div>
+                    </div>
+                    <div class="actions-grid">
+                        <button class="action-card" id="reserveStudyRoomButton" type="button" aria-haspopup="dialog" aria-controls="reservationModal">
+                            <span class="available-badge action-meta" id="roomAvailabilityBadge">Room 204 Available</span>
+                            <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5h16v14M8 19v-5h8v5M7 9h.01M17 9h.01M2 19h20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="action-label">Reserve To Study</span>
+                        </button>
+                        <button class="action-card" id="renewBooksButton" type="button" aria-haspopup="dialog" aria-controls="renewalModal">
+                            <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h13l-3-3m6 13H7l3 3M17 7a7 7 0 0 1 2.3 9M7 17a7 7 0 0 1-2.3-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <span class="action-label">Renew Books</span>
+                        </button>
+                        <button class="action-card" id="askLibraryAdminButton" type="button" aria-haspopup="dialog" aria-controls="askLibraryAdminModal">
+                            <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v12H9l-5 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9a3 3 0 1 1 5.2 2c-1.2 1.2-2.2 1.3-2.2 3M12 16.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                            <span class="action-label">Ask Library Admin</span>
+                        </button>
+                        <button class="action-card" id="savedReadingListButton" type="button" aria-haspopup="dialog" aria-controls="savedReadingListModal">
+                            <span class="action-meta item-count" id="savedReadingListCount" aria-live="polite">0 items</span>
+                            <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4h12v17l-6-3.5L6 21V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8h6M9 11h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                            <span class="action-label">Saved Reading List</span>
+                        </button>
+                        <button class="action-card" id="libraryPassButton" type="button" data-open-library-pass aria-haspopup="dialog" aria-controls="libraryPassModal">
+                            <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="11" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 16c.5-1.3 1.3-2 2.5-2s2 .7 2.5 2M13 10h5M13 14h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+                            <span class="action-label">Digital ID &amp; Library Pass</span>
+                        </button>
+                        <button class="action-card" id="printScanRequestButton" type="button" aria-haspopup="dialog" aria-controls="printScanRequestModal">
+                            <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7v-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 11h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                            <span class="action-label">Print &amp; Scan Request</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel reservations-panel" id="reservations" aria-labelledby="reservationsTitle">
+                <div class="panel-heading">
+                    <div>
+                        <h2 class="section-title" id="reservationsTitle">My Reservations</h2>
+                        <p class="section-kicker">Your active study room and book hold reservations.</p>
+                    </div>
+                </div>
+                <ul class="reservation-list" id="reservationRows"></ul>
+                <p class="reservation-empty" id="reservationEmpty" hidden>No active reservations.</p>
+            </section>
+
+            <section class="recommendations" id="recommendations" aria-labelledby="recommendationTitle">
+                <div class="recommendation-heading">
+                    <div>
+                        <h2 class="section-title" id="recommendationTitle">Recommended for You</h2>
+                        <p class="section-kicker">Based on your reading history</p>
+                    </div>
+                    <a class="gold-link" href="{% url 'landing' %}#catalog">View All <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="recommendation-grid" id="recommendationGrid">
+                    <article class="recommendation-card" data-category="books" data-search="modern web engineering book" data-saved-book-type="Book" data-saved-book-author="Author Name" data-saved-book-availability="Available • Main Library">
+                        <span class="recommendation-cover" aria-hidden="true"></span>
+                        <h3>Modern Web Engineering</h3>
+                        <p class="recommendation-author">By Author Name</p>
+                        <p class="rating" aria-label="4.5 out of 5 stars"><span aria-hidden="true">★★★★½</span><span>4.5</span></p>
+                        <div class="recommendation-status"><span class="available-badge">Available • Main Library</span></div>
+                        <button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>
+                    </article>
+                    <article class="recommendation-card" data-category="books" data-search="history philippines book" data-saved-book-type="Book" data-saved-book-author="Author Name" data-saved-book-availability="Available • Main Library">
+                        <span class="recommendation-cover" aria-hidden="true"></span>
+                        <h3>History of the Philippines</h3>
+                        <p class="recommendation-author">By Author Name</p>
+                        <p class="rating" aria-label="4.5 out of 5 stars"><span aria-hidden="true">★★★★½</span><span>4.5</span></p>
+                        <div class="recommendation-status"><span class="available-badge">Available • Main Library</span></div>
+                        <button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>
+                    </article>
+                    <article class="recommendation-card" data-category="ebooks" data-search="art problem solving ebook" data-saved-book-type="E-Book" data-saved-book-author="Author Name" data-saved-book-availability="Available Online">
+                        <span class="recommendation-cover" aria-hidden="true"></span>
+                        <h3>The Art of Problem Solving</h3>
+                        <p class="recommendation-author">By Author Name</p>
+                        <p class="rating" aria-label="4.5 out of 5 stars"><span aria-hidden="true">★★★★½</span><span>4.5</span></p>
+                        <div class="recommendation-status"><span class="format-badge">E-Book</span></div>
+                        <button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>
+                    </article>
+                    <article class="recommendation-card" data-category="ebooks" data-search="introduction data science ebook" data-saved-book-type="E-Book" data-saved-book-author="Author Name" data-saved-book-availability="Available Online">
+                        <span class="recommendation-cover" aria-hidden="true"></span>
+                        <h3>Introduction to Data Science</h3>
+                        <p class="recommendation-author">By Author Name</p>
+                        <p class="rating" aria-label="4.5 out of 5 stars"><span aria-hidden="true">★★★★½</span><span>4.5</span></p>
+                        <div class="recommendation-status"><span class="format-badge">E-Book</span></div>
+                        <button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>
+                    </article>
+                </div>
+                <p class="recommendation-empty" id="recommendationEmpty" hidden>No recommendations match this filter.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>© Cebu Eastern College Library. All Rights Reserved. | Leon Kilat St., Cebu City, Philippines</p>
+            <div class="footer-links">
+                <nav class="footer-column" aria-label="Quick Links">
+                    <strong>Quick Links</strong>
+                    <a href="#top">Dashboard</a>
+                    <a href="#loans">My Loans</a>
+                    <a href="#reservations">Reservations</a>
+                </nav>
+                <nav class="footer-column" aria-label="Catalog">
+                    <strong>Catalog</strong>
+                    <a href="{% url 'landing' %}#catalog">Browse Catalog</a>
+                    <a href="{% url 'landing' %}#digital-resources">E-Resources</a>
+                </nav>
+                <div class="footer-column">
+                    <strong>Connect Us</strong>
+                    <a href="mailto:library@cebueasterncollege.edu.ph">Ask Library Admin</a>
+                    <div class="social-icons" aria-label="Social media">
+                        <span class="social-icon" role="img" aria-label="Facebook">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.3-1.3 1.4-1.3h1.5V5.6c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v1.9H8v2.8h2.5V21h3Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="social-icon" role="img" aria-label="Instagram">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><circle cx="17.6" cy="6.8" r="1" fill="currentColor"/></svg>
+                        </span>
+                        <span class="social-icon" role="img" aria-label="YouTube">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 7.2a2.5 2.5 0 0 0-1.8-1.8C17.6 5 12 5 12 5s-5.6 0-7.2.4A2.5 2.5 0 0 0 3 7.2 26 26 0 0 0 2.6 12c0 1.6.1 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C6.4 19 12 19 12 19s5.6 0 7.2-.4a2.5 2.5 0 0 0 1.8-1.8c.3-1.6.4-3.2.4-4.8s-.1-3.2-.4-4.8Z" stroke="currentColor" stroke-width="1.5"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="reservation-modal-backdrop" id="reservationModal" hidden>
+        <section class="reservation-modal" role="dialog" aria-modal="true" aria-labelledby="reservationModalTitle">
+            <div class="reservation-modal-head">
+                <h2 id="reservationModalTitle">Reserve To Study</h2>
+                <button class="reservation-modal-close" type="button" data-close-reservation aria-label="Close reservation form">×</button>
+            </div>
+            <form class="reservation-form" id="reservationForm">
+                <div class="reservation-fields">
+                    <div class="reservation-field">
+                        <label for="reservationRoom">Room</label>
+                        <select id="reservationRoom" required>
+                            <option selected>Room 204</option>
+                            <option>Room 205</option>
+                            <option>Room 206</option>
+                        </select>
+                    </div>
+                    <div class="reservation-field">
+                        <label for="reservationDate">Date</label>
+                        <input id="reservationDate" type="date" required>
+                    </div>
+                    <div class="reservation-field">
+                        <label for="reservationStart">Start time</label>
+                        <input id="reservationStart" type="time" step="900" required>
+                    </div>
+                    <div class="reservation-field">
+                        <label for="reservationEnd">End time</label>
+                        <input id="reservationEnd" type="time" step="900" required>
+                    </div>
+                    <div class="reservation-field">
+                        <label for="reservationStudents">Number of students</label>
+                        <input id="reservationStudents" type="number" min="1" step="1" value="2" required>
+                    </div>
+                    <div class="reservation-field full-width">
+                        <label for="reservationPurpose">Purpose (optional)</label>
+                        <textarea id="reservationPurpose" maxlength="300" placeholder="What will your group be working on?"></textarea>
+                    </div>
+                </div>
+                <p class="reservation-message" id="reservationError" role="alert" aria-live="polite"></p>
+                <div class="reservation-modal-actions">
+                    <button class="reservation-cancel" type="button" data-close-reservation>Cancel</button>
+                    <button class="reservation-confirm" type="submit">Confirm Reservation</button>
+                </div>
+            </form>
+            <div class="reservation-confirmation" id="reservationConfirmation" role="status" hidden>
+                <strong>Your reservation request was sent</strong>
+                <p id="reservationConfirmationDetails"></p>
+                <button type="button" data-close-reservation>Done</button>
+            </div>
+        </section>
+    </div>
+    <div class="reservation-modal-backdrop" id="renewalModal" hidden>
+        <section class="reservation-modal renewal-modal" role="dialog" aria-modal="true" aria-labelledby="renewalModalTitle">
+            <div class="reservation-modal-head">
+                <h2 id="renewalModalTitle">Renew Books</h2>
+                <button class="reservation-modal-close" type="button" data-close-renewal aria-label="Close renewal dialog">×</button>
+            </div>
+            <form class="renewal-form" id="renewalForm">
+                <div class="renewal-toolbar">
+                    <label class="renewal-select-all"><input id="selectAllEligible" type="checkbox"> Select All Eligible</label>
+                    <span class="renewal-toolbar-note" id="renewalEligibleNote"></span>
+                </div>
+                <div class="renewal-book-list" id="renewalBookList"></div>
+                <p class="reservation-message" id="renewalError" role="alert" aria-live="polite"></p>
+                <div class="reservation-modal-actions">
+                    <button class="reservation-cancel" type="button" data-close-renewal>Cancel</button>
+                    <button class="reservation-confirm" type="submit">Renew Selected</button>
+                </div>
+            </form>
+            <div class="renewal-confirmation" id="renewalConfirmation" role="status" hidden>
+                <strong>Renewal request submitted</strong>
+                <div class="renewal-confirmation-list" id="renewalConfirmationList"></div>
+                <button type="button" data-close-renewal>Done</button>
+            </div>
+        </section>
+    </div>
+    <div class="reservation-modal-backdrop" id="askLibraryAdminModal" hidden>
+        <section class="reservation-modal" role="dialog" aria-modal="true" aria-labelledby="askLibraryAdminModalTitle">
+            <div class="reservation-modal-head">
+                <h2 id="askLibraryAdminModalTitle">Ask Library Admin</h2>
+                <button class="reservation-modal-close" type="button" data-close-library-admin aria-label="Close message form">×</button>
+            </div>
+            <form class="reservation-form" id="askLibraryAdminForm" novalidate>
+                <div class="reservation-fields">
+                    <div class="reservation-field full-width">
+                        <label for="libraryAdminSubject">Subject</label>
+                        <select id="libraryAdminSubject" aria-describedby="libraryAdminSubjectError">
+                            <option value="">Choose a subject</option>
+                            <option>Book Request</option>
+                            <option>Renewal</option>
+                            <option>Account Concern</option>
+                            <option>Study Room</option>
+                            <option>Other</option>
+                        </select>
+                        <p class="reservation-message" id="libraryAdminSubjectError" role="alert" aria-live="polite" hidden></p>
+                    </div>
+                    <div class="reservation-field full-width">
+                        <label for="libraryAdminMessage">Message</label>
+                        <textarea id="libraryAdminMessage" maxlength="1000" placeholder="Write your message" aria-describedby="libraryAdminMessageError"></textarea>
+                        <p class="reservation-message" id="libraryAdminMessageError" role="alert" aria-live="polite" hidden></p>
+                    </div>
+                </div>
+                <div class="reservation-modal-actions">
+                    <button class="reservation-cancel" type="button" data-close-library-admin>Cancel</button>
+                    <button class="reservation-confirm" type="submit">Send</button>
+                </div>
+            </form>
+            <div class="reservation-confirmation" id="askLibraryAdminConfirmation" role="status" hidden>
+                <strong>Your message has been sent to the Library Admin.</strong>
+                <button type="button" data-close-library-admin>Done</button>
+            </div>
+        </section>
+    </div>
+    <div class="reservation-modal-backdrop saved-reading-backdrop" id="savedReadingListModal" hidden>
+        <section class="reservation-modal saved-reading-panel" role="dialog" aria-modal="true" aria-labelledby="savedReadingListTitle">
+            <div class="reservation-modal-head">
+                <h2 id="savedReadingListTitle">Saved Reading List</h2>
+                <button class="reservation-modal-close" type="button" data-close-saved-list aria-label="Close saved reading list">×</button>
+            </div>
+            <div class="saved-list-controls">
+                <label class="saved-list-search" for="savedListSearch">
+                    Search saved books
+                    <input id="savedListSearch" type="search" autocomplete="off" placeholder="Search by title or author">
+                </label>
+                <div class="saved-list-filters" role="group" aria-label="Filter saved books">
+                    <button class="saved-list-filter" type="button" data-saved-filter="all" aria-pressed="true">All</button>
+                    <button class="saved-list-filter" type="button" data-saved-filter="Book" aria-pressed="false">Books</button>
+                    <button class="saved-list-filter" type="button" data-saved-filter="E-Book" aria-pressed="false">E-Books</button>
+                </div>
+            </div>
+            <p class="saved-list-status" id="savedListStatus" role="status" aria-live="polite"></p>
+            <div class="saved-book-list" id="savedBookList"></div>
+            <p class="saved-list-no-results" id="savedListNoResults" hidden>No saved books match your search or filter.</p>
+            <div class="saved-list-empty" id="savedListEmpty" hidden>
+                <p>No saved books yet.</p>
+                <a href="{% url 'landing' %}#catalog">Browse Catalog</a>
+            </div>
+            <button class="saved-list-undo" id="undoSavedBookButton" type="button" hidden>Undo</button>
+        </section>
+    </div>
+    <div class="reservation-modal-backdrop" id="printScanRequestModal" hidden>
+        <section class="reservation-modal print-scan-modal" role="dialog" aria-modal="true" aria-labelledby="printScanRequestTitle">
+            <div class="reservation-modal-head">
+                <h2 id="printScanRequestTitle">Print &amp; Scan Request</h2>
+                <button class="reservation-modal-close" type="button" data-close-print-scan aria-label="Close Print &amp; Scan Request">×</button>
+            </div>
+            <div class="print-scan-tabs" role="tablist" aria-label="Request type">
+                <button class="print-scan-tab" id="printRequestTab" type="button" role="tab" aria-selected="true" aria-controls="printRequestPanel">Print</button>
+                <button class="print-scan-tab" id="scanRequestTab" type="button" role="tab" aria-selected="false" aria-controls="scanRequestPanel" tabindex="-1">Scan</button>
+            </div>
+            <form class="reservation-form" id="printScanRequestForm" novalidate>
+                <div id="printRequestPanel" role="tabpanel" aria-labelledby="printRequestTab" data-print-scan-panel="print">
+                    <div class="reservation-fields">
+                        <div class="reservation-field full-width">
+                            <label for="printRequestFile">Upload file</label>
+                            <input id="printRequestFile" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png" required>
+                            <p class="print-scan-help">PDF, DOCX, JPG, or PNG. Maximum file size: 10 MB. Files are not uploaded in this demo.</p>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestCopies">Number of copies</label>
+                            <input id="printRequestCopies" type="number" min="1" max="99" step="1" value="1" required>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestPagesMode">Pages</label>
+                            <select id="printRequestPagesMode" required>
+                                <option value="all">All pages</option>
+                                <option value="custom">Custom range</option>
+                            </select>
+                        </div>
+                        <div class="reservation-field full-width" id="printRequestRangeField" hidden>
+                            <label for="printRequestPageRange">Custom page range</label>
+                            <input id="printRequestPageRange" type="text" placeholder="e.g. 1-5, 8" autocomplete="off" disabled>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestColor">Color</label>
+                            <select id="printRequestColor" required>
+                                <option value="Black &amp; White">Black &amp; White</option>
+                                <option value="Colored">Colored</option>
+                            </select>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestPaper">Paper size</label>
+                            <select id="printRequestPaper" required>
+                                <option value="Short">Short</option>
+                                <option value="A4">A4</option>
+                                <option value="Long">Long</option>
+                            </select>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestSides">Sides</label>
+                            <select id="printRequestSides" required>
+                                <option value="Single">Single</option>
+                                <option value="Double">Double</option>
+                            </select>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestPickupDate">Pickup date</label>
+                            <input id="printRequestPickupDate" type="date" required>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="printRequestPickupTime">Pickup time</label>
+                            <input id="printRequestPickupTime" type="time" step="900" required>
+                        </div>
+                        <div class="reservation-field full-width">
+                            <p class="print-scan-help">Library hours: Monday–Friday, 7:30 AM–5:30 PM; Saturday, 8:00 AM–12:00 PM; closed Sunday.</p>
+                        </div>
+                        <div class="reservation-field full-width">
+                            <label for="printRequestNotes">Notes (optional)</label>
+                            <textarea id="printRequestNotes" maxlength="500" placeholder="Add any instructions for your request"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div id="scanRequestPanel" role="tabpanel" aria-labelledby="scanRequestTab" data-print-scan-panel="scan" hidden>
+                    <div class="reservation-fields">
+                        <div class="reservation-field full-width">
+                            <label for="scanDocumentTitle">Document title</label>
+                            <input id="scanDocumentTitle" type="text" maxlength="150" placeholder="Enter the document title" required disabled>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="scanDocumentPages">Number of pages</label>
+                            <input id="scanDocumentPages" type="number" min="1" max="9999" step="1" required disabled>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="scanOutputFormat">Output format</label>
+                            <select id="scanOutputFormat" required disabled>
+                                <option value="PDF">PDF</option>
+                                <option value="JPG">JPG</option>
+                            </select>
+                        </div>
+                        <div class="reservation-field full-width">
+                            <label for="scanRequestColor">Color</label>
+                            <select id="scanRequestColor" required disabled>
+                                <option value="Black &amp; White">Black &amp; White</option>
+                                <option value="Colored">Colored</option>
+                            </select>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="scanRequestDate">Preferred date to bring document</label>
+                            <input id="scanRequestDate" type="date" required disabled>
+                        </div>
+                        <div class="reservation-field">
+                            <label for="scanRequestTime">Preferred time</label>
+                            <input id="scanRequestTime" type="time" step="900" required disabled>
+                        </div>
+                        <div class="reservation-field full-width">
+                            <p class="print-scan-help">Library hours: Monday–Friday, 7:30 AM–5:30 PM; Saturday, 8:00 AM–12:00 PM; closed Sunday.</p>
+                        </div>
+                        <div class="reservation-field full-width">
+                            <label for="scanRequestNotes">Notes (optional)</label>
+                            <textarea id="scanRequestNotes" maxlength="500" placeholder="Add any instructions for your request" disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+                <p class="reservation-message" id="printScanRequestError" role="alert" aria-live="polite" hidden></p>
+                <div class="print-scan-summary" id="printScanRequestSummary" hidden>
+                    <h3>Review your request</h3>
+                    <div class="print-scan-summary-rows" id="printScanRequestSummaryRows"></div>
+                </div>
+                <div class="reservation-modal-actions">
+                    <button class="reservation-cancel" id="editPrintScanRequest" type="button" hidden>Edit Request</button>
+                    <button class="reservation-cancel" type="button" data-close-print-scan>Cancel</button>
+                    <button class="reservation-confirm" id="printScanRequestPrimary" type="submit">Review Request</button>
+                </div>
+            </form>
+            <div class="reservation-confirmation" id="printScanRequestConfirmation" role="status" hidden>
+                <strong>Request submitted</strong>
+                <p id="printScanRequestReference"></p>
+                <button type="button" data-close-print-scan>Done</button>
+            </div>
+            <section class="print-scan-requests" aria-labelledby="printScanRequestsTitle">
+                <h3 id="printScanRequestsTitle">My Requests</h3>
+                <p class="print-scan-request-message" id="printScanRequestMessage" role="status" aria-live="polite"></p>
+                <div class="print-scan-request-list" id="printScanRequestList" aria-live="polite"></div>
+                <p class="print-scan-empty" id="printScanRequestEmpty">No print or scan requests yet.</p>
+            </section>
+        </section>
+    </div>
+    {% include "accounts/library_pass_modal.html" %}
+    {{ student_record|json_script:"student-record" }}
+    <script>
+        (() => {
+            const student = JSON.parse(document.querySelector("#student-record").textContent);
+            const message = document.querySelector("#dashboardMessage");
+
+            const addTextElement = (parent, tagName, className, text) => {
+                const element = document.createElement(tagName);
+                if (className) element.className = className;
+                element.textContent = text;
+                parent.append(element);
+                return element;
+            };
+            const getSavedBookId = (title, type) => (
+                `${type.toLowerCase()}::${title.trim().normalize("NFKC").toLowerCase()}`
+            );
+            const savedListOwner = String(student.schoolId || "").trim().toLowerCase();
+            if (!savedListOwner) throw new Error("The signed-in student has no library ID.");
+            const savedBooksStorageKey = `cec-library-saved-reading-list:${encodeURIComponent(savedListOwner)}`;
+            const adminReservationStorageKey = "cec-library-admin-reservations";
+            const validReservationStatuses = ["Pending", "Approved", "Declined", "Completed", "Cancelled"];
+            const renewalRequestsStorageKey = `cec-library-renewal-requests:${encodeURIComponent(savedListOwner)}`;
+            const printScanRequestsStorageKey = `cec-library-print-scan-requests:${encodeURIComponent(savedListOwner)}`;
+            const renewalRequestStatuses = ["Pending", "Approved", "Declined"];
+            const printScanRequestStatuses = ["Pending", "Processing", "Approved", "Declined", "Ready for Pickup", "Completed"];
+            const readStudentRequestList = (storageKey, validTypes, validStatuses) => {
+                const serialized = window.localStorage.getItem(storageKey);
+                if (serialized === null) return [];
+                const parsed = JSON.parse(serialized);
+                if (!Array.isArray(parsed)) throw new Error("The sample student request data must be a list.");
+                const invalidRecord = parsed.some((request) => (
+                    !request
+                    || typeof request.reference !== "string"
+                    || !request.reference
+                    || !validTypes.includes(request.type)
+                    || !validStatuses.includes(request.status)
+                    || (request.type === "Renewal" && (
+                        !Array.isArray(request.books)
+                        || request.books.some((book) => (
+                            !book
+                            || typeof book.title !== "string"
+                            || typeof book.newDueDate !== "string"
+                        ))
+                    ))
+                    || (["Print", "Scan"].includes(request.type)
+                        && request.details !== undefined
+                        && !Array.isArray(request.details))
+                ));
+                if (invalidRecord) throw new Error("The sample student request data contains an invalid request.");
+                return parsed.map((request) => ({
+                    ...request,
+                    studentId: request.studentId || student.schoolId,
+                    studentName: request.studentName || student.name,
+                }));
+            };
+            let studentRenewalRequests = readStudentRequestList(
+                renewalRequestsStorageKey,
+                ["Renewal"],
+                renewalRequestStatuses
+            );
+            const appliedRenewalReferences = new Set();
+            let studentPrintScanRequests = readStudentRequestList(
+                printScanRequestsStorageKey,
+                ["Print", "Scan"],
+                printScanRequestStatuses
+            );
+            function readAdminReservations() {
+                const serialized = window.localStorage.getItem(adminReservationStorageKey);
+                if (serialized === null) return [];
+                const parsed = JSON.parse(serialized);
+                if (!Array.isArray(parsed)) {
+                    throw new Error("The sample reservation data must be a list.");
+                }
+                const invalidRecord = parsed.some((reservation) => (
+                    !reservation
+                    || typeof reservation.studentId !== "string"
+                    || !["Book Hold", "Study Room"].includes(reservation.type)
+                    || typeof reservation.item !== "string"
+                    || typeof reservation.date !== "string"
+                    || !validReservationStatuses.includes(reservation.status)
+                ));
+                if (invalidRecord) {
+                    throw new Error("The sample reservation data contains an invalid record.");
+                }
+                return parsed.filter((reservation) => (
+                    reservation.studentId.trim().toLowerCase() === savedListOwner
+                ));
+            }
+            let adminManagedReservations = readAdminReservations();
+            const parseSavedBooks = (serialized) => {
+                if (serialized === null) return [];
+                const parsed = JSON.parse(serialized);
+                if (!Array.isArray(parsed)) {
+                    throw new Error("The saved reading list data is invalid.");
+                }
+                const seenIds = new Set();
+                const invalidEntry = parsed.some((book) => {
+                    if (
+                        !book
+                        || typeof book.id !== "string"
+                        || typeof book.title !== "string"
+                        || !book.title.trim()
+                        || typeof book.author !== "string"
+                        || !["Book", "E-Book"].includes(book.type)
+                        || typeof book.availability !== "string"
+                        || typeof book.savedAt !== "string"
+                        || Number.isNaN(new Date(book.savedAt).getTime())
+                        || book.id !== getSavedBookId(book.title, book.type)
+                        || seenIds.has(book.id)
+                    ) {
+                        return true;
+                    }
+                    seenIds.add(book.id);
+                    return false;
+                });
+                if (invalidEntry) throw new Error("The saved reading list contains invalid entries.");
+                return parsed;
+            };
+            let savedBooks = parseSavedBooks(window.localStorage.getItem(savedBooksStorageKey));
+            const roomReservations = [];
+            const formatReservationDate = (dateValue) => {
+                const [year, month, day] = dateValue.split("-").map(Number);
+                return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                });
+            };
+            const formatReservationTime = (timeValue) => {
+                const [hour, minute] = timeValue.split(":").map(Number);
+                return new Date(2000, 0, 1, hour, minute).toLocaleTimeString(undefined, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                });
+            };
+            const saveStudentReservationRequest = (details) => {
+                const serialized = window.localStorage.getItem(adminReservationStorageKey);
+                const records = serialized === null ? [] : JSON.parse(serialized);
+                if (!Array.isArray(records)) throw new Error("The shared sample reservation data is invalid.");
+                const date = details.date;
+                const now = new Date();
+                const reference = `CEC-RES-${date.replace(/-/g, "")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+                const record = {
+                    reference,
+                    studentId: student.schoolId,
+                    studentName: student.name,
+                    type: details.type,
+                    item: details.item,
+                    date,
+                    startTime: details.startTime,
+                    endTime: details.endTime,
+                    status: "Pending",
+                    purpose: details.purpose || "",
+                    students: details.students || 1,
+                    createdAt: now.toISOString(),
+                    adminRead: false,
+                    studentRead: true,
+                };
+                records.unshift(record);
+                // Production must store and authorize this reservation request on the server.
+                window.localStorage.setItem(adminReservationStorageKey, JSON.stringify(records));
+                adminManagedReservations = records.filter((reservation) => (
+                    reservation.studentId.trim().toLowerCase() === savedListOwner
+                ));
+                window.dispatchEvent(new CustomEvent("cec-student-requests-updated"));
+                return record;
+            };
+            const renderReservations = () => {
+                const rows = document.querySelector("#reservationRows");
+                const allReservations = [...student.reservations, ...adminManagedReservations];
+                rows.replaceChildren();
+                allReservations.forEach((reservation) => {
+                    const item = document.createElement("li");
+                    item.className = "reservation-item";
+                    if (typeof reservation === "string") {
+                        addTextElement(item, "strong", "", reservation);
+                        addTextElement(item, "span", "", "Active reservation");
+                    } else if (reservation.type === "Book Hold") {
+                        addTextElement(item, "strong", "", `${reservation.type} • ${reservation.item || reservation.title}`);
+                        const requestedAt = reservation.date
+                            ? ` • ${formatReservationDate(reservation.date)} • ${formatReservationTime(reservation.startTime)}`
+                            : "";
+                        addTextElement(item, "span", "", `${reservation.status} • Book reservation${requestedAt}`);
+                    } else {
+                        addTextElement(item, "strong", "", `${reservation.type} • ${reservation.room || reservation.item}`);
+                        addTextElement(
+                            item,
+                            "span",
+                            "",
+                            `${reservation.status} • ${formatReservationDate(reservation.date)} • ${formatReservationTime(reservation.startTime)}–${formatReservationTime(reservation.endTime)}`
+                        );
+                    }
+                    rows.append(item);
+                });
+
+                const activeAdminReservations = adminManagedReservations.filter((reservation) => (
+                    ["Pending", "Approved"].includes(reservation.status)
+                ));
+                const reservationsForSummary = [...student.reservations, ...activeAdminReservations];
+                const studyRooms = reservationsForSummary.filter((reservation) => (
+                    typeof reservation === "string"
+                        ? reservation !== "Book Hold"
+                        : reservation.type === "Study Room"
+                )).length;
+                const bookHolds = reservationsForSummary.filter((reservation) => (
+                    typeof reservation === "string"
+                        ? reservation === "Book Hold"
+                        : reservation.type === "Book Hold"
+                )).length;
+                const summaryParts = [];
+                if (studyRooms) summaryParts.push(`${studyRooms} ${studyRooms === 1 ? "Study Room" : "Study Rooms"}`);
+                if (bookHolds) summaryParts.push(`${bookHolds} ${bookHolds === 1 ? "Book Hold" : "Book Holds"}`);
+                document.querySelector("#reservationCount").textContent = String(reservationsForSummary.length);
+                document.querySelector("#reservationSummary").textContent = summaryParts.join(" • ") || "No active reservations";
+                document.querySelector("#reservationEmpty").hidden = allReservations.length > 0;
+            };
+
+            student.unpaidFines = Number(student.unpaidFines) || 0;
+            const loanRowsElement = document.querySelector("#loanRows");
+            const loanRowElements = new Map();
+            student.loans.forEach((loan, index) => {
+                loan.id = String(index);
+                loan.renewalsUsed = Number.isInteger(loan.renewalsUsed) ? loan.renewalsUsed : 0;
+                loan.reservedByOtherStudent = Boolean(loan.reservedByOtherStudent);
+                const row = document.createElement("tr");
+                row.className = "loan-row";
+                row.dataset.loanId = loan.id;
+                row.dataset.category = loan.category || "books";
+                row.dataset.search = `${loan.title} ${loan.author} ${row.dataset.category}`.toLocaleLowerCase();
+
+                const titleCell = document.createElement("td");
+                const book = addTextElement(titleCell, "span", "loan-book", "");
+                const cover = addTextElement(book, "span", "book-cover", "");
+                cover.setAttribute("aria-hidden", "true");
+                const copy = addTextElement(book, "span", "loan-book-copy", "");
+                addTextElement(copy, "span", "loan-title", loan.title);
+                addTextElement(copy, "span", "loan-author", loan.author);
+
+                addTextElement(row, "td", "", loan.borrowedOn);
+                const dueCell = document.createElement("td");
+                const dueBadge = addTextElement(
+                    dueCell,
+                    "span",
+                    `due-badge ${loan.daysLeft <= 3 ? "gold" : "blue"}`,
+                    `${loan.dueDate} (${loan.daysLeft} days left)`
+                );
+                const actionCell = document.createElement("td");
+                const renewButton = addTextElement(actionCell, "button", "renew-button", "Renew");
+                renewButton.type = "button";
+                renewButton.addEventListener("click", () => openRenewalModal(loan.id));
+                loanRowElements.set(loan.id, { dueBadge, renewButton });
+                row.prepend(titleCell);
+                row.append(dueCell);
+                row.append(actionCell);
+                loanRowsElement.append(row);
+            });
+
+            renderReservations();
+
+            document.querySelector("#studentName").textContent = student.name;
+            document.querySelector("#studentIdLabel").textContent = `ID: ${student.schoolId}`;
+            const studentFirstName = student.name.trim().split(/\s+/)[0] || student.name;
+            document.querySelector("#welcomeTitle").textContent = `Welcome back, ${studentFirstName}!`;
+            const studentProgram = [student.course, student.yearLevel].filter(Boolean).join(", ");
+            document.querySelector("#studentDetails").textContent = studentProgram
+                ? `Cebu Eastern College • ${studentProgram}`
+                : "Cebu Eastern College";
+            document.querySelector("#booksBorrowedCount").textContent = String(student.loans.length);
+            const allLoansLink = document.querySelector("#allLoansLink");
+            allLoansLink.textContent = `View All Loans (${student.loans.length}) `;
+            addTextElement(allLoansLink, "span", "", "→").setAttribute("aria-hidden", "true");
+            document.querySelector("#loanEmpty").hidden = student.loans.length > 0;
+            const nav = document.querySelector("#mainNav");
+            const menuToggle = document.querySelector("#menuToggle");
+            const searchForm = document.querySelector("#dashboardSearch");
+            const searchInput = document.querySelector("#catalogSearch");
+            const filterButtons = [...document.querySelectorAll("[data-filter]")];
+            const loanRows = [...document.querySelectorAll(".loan-row")];
+            const recommendationCards = [...document.querySelectorAll(".recommendation-card")];
+            const loanEmpty = document.querySelector("#loanEmpty");
+            const recommendationEmpty = document.querySelector("#recommendationEmpty");
+            const profileButton = document.querySelector("#profileButton");
+            const profileMenu = document.querySelector("#profileMenu");
+            const notificationButton = document.querySelector("#notificationButton");
+            const notificationMenu = document.querySelector("#notificationMenu");
+            const notificationPanel = document.querySelector("#notificationPanel");
+            const settingsButton = document.querySelector("#settingsButton");
+            const settingsMenuContainer = document.querySelector("#settingsMenuContainer");
+            const settingsDropdown = document.querySelector("#settingsDropdown");
+            const notificationBadge = document.querySelector("#notificationBadge");
+            const notificationList = document.querySelector("#notificationList");
+            const notificationEmpty = document.querySelector("#notificationEmpty");
+            const allNotificationsTab = document.querySelector("#allNotificationsTab");
+            const unreadNotificationsTab = document.querySelector("#unreadNotificationsTab");
+            const markAllNotificationsRead = document.querySelector("#markAllNotificationsRead");
+            // These in-memory sample notifications belong only to the signed-in student's dashboard.
+            const sampleNotificationRecords = [
+                {
+                    id: `${savedListOwner}:due-soon`,
+                    kind: "due",
+                    title: "Due Soon",
+                    message: '"Philippine History & Culture" is due in 3 days.',
+                    time: "Today, 9:00 AM",
+                    target: "#loans",
+                    loanTitle: "Philippine History & Culture",
+                    unread: true
+                },
+                {
+                    id: `${savedListOwner}:reservation-approved`,
+                    kind: "reservation",
+                    title: "Reservation Approved",
+                    message: "Your Study Room 204 booking is confirmed.",
+                    time: "Today, 8:42 AM",
+                    target: "#reservations",
+                    unread: true
+                },
+                {
+                    id: `${savedListOwner}:ready-for-pickup`,
+                    kind: "pickup",
+                    title: "Ready for Pickup",
+                    message: "Your print request is ready at the library desk.",
+                    time: "Yesterday, 4:30 PM",
+                    target: "#quick-actions",
+                    action: "print-scan",
+                    unread: true
+                },
+                {
+                    id: `${savedListOwner}:book-renewed`,
+                    kind: "renewed",
+                    title: "Book Renewed",
+                    message: '"Introduction to Computer Networks" was renewed.',
+                    time: "Dec 24, 10:15 AM",
+                    target: "#loans",
+                    loanTitle: "Introduction to Computer Networks",
+                    unread: true
+                }
+            ];
+            const notificationRecords = [...sampleNotificationRecords];
+            let activeNotificationTab = "all";
+            const dueSoonCountElement = document.querySelector("#dueSoonCount");
+            const dueSoonBadge = document.querySelector("#dueSoonBadge");
+            const dueSoonNote = document.querySelector("#dueSoonNote");
+            const renewalModal = document.querySelector("#renewalModal");
+            const renewalForm = document.querySelector("#renewalForm");
+            const renewalBookList = document.querySelector("#renewalBookList");
+            const renewalError = document.querySelector("#renewalError");
+            const selectAllEligible = document.querySelector("#selectAllEligible");
+            const renewalEligibleNote = document.querySelector("#renewalEligibleNote");
+            const renewalConfirmation = document.querySelector("#renewalConfirmation");
+            const renewalConfirmationList = document.querySelector("#renewalConfirmationList");
+            const askLibraryAdminButton = document.querySelector("#askLibraryAdminButton");
+            const askLibraryAdminModal = document.querySelector("#askLibraryAdminModal");
+            const askLibraryAdminForm = document.querySelector("#askLibraryAdminForm");
+            const libraryAdminSubject = document.querySelector("#libraryAdminSubject");
+            const libraryAdminMessage = document.querySelector("#libraryAdminMessage");
+            const libraryAdminSubjectError = document.querySelector("#libraryAdminSubjectError");
+            const libraryAdminMessageError = document.querySelector("#libraryAdminMessageError");
+            const askLibraryAdminConfirmation = document.querySelector("#askLibraryAdminConfirmation");
+            const savedReadingListButton = document.querySelector("#savedReadingListButton");
+            const savedReadingListCount = document.querySelector("#savedReadingListCount");
+            const savedReadingListModal = document.querySelector("#savedReadingListModal");
+            const savedListSearch = document.querySelector("#savedListSearch");
+            const savedBookList = document.querySelector("#savedBookList");
+            const savedListEmpty = document.querySelector("#savedListEmpty");
+            const savedListNoResults = document.querySelector("#savedListNoResults");
+            const savedListStatus = document.querySelector("#savedListStatus");
+            const undoSavedBookButton = document.querySelector("#undoSavedBookButton");
+            const savedListFilterButtons = [...document.querySelectorAll("[data-saved-filter]")];
+            const saveBookButtons = [...document.querySelectorAll("[data-save-book]")];
+            let selectedSavedBookType = "all";
+            let lastRemovedSavedBook = null;
+            const roomAvailabilityBadge = document.querySelector("#roomAvailabilityBadge");
+            const reservationModal = document.querySelector("#reservationModal");
+            const reservationForm = document.querySelector("#reservationForm");
+            const reservationDate = document.querySelector("#reservationDate");
+            const reservationStart = document.querySelector("#reservationStart");
+            const reservationEnd = document.querySelector("#reservationEnd");
+            const reservationError = document.querySelector("#reservationError");
+            const reservationConfirmation = document.querySelector("#reservationConfirmation");
+            const reservationConfirmationDetails = document.querySelector("#reservationConfirmationDetails");
+            let selectedCategory = "all";
+            const getDueSoonLoans = () => student.loans.filter((loan) => loan.daysLeft <= 3);
+            const updateNotificationBadge = () => {
+                const unreadCount = notificationRecords.filter((notification) => notification.unread).length;
+                notificationBadge.textContent = String(unreadCount);
+                notificationBadge.hidden = unreadCount === 0;
+                notificationButton.setAttribute(
+                    "aria-label",
+                    unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"
+                );
+            };
+            const notificationIconPaths = {
+                due: "M12 7v5l3 2m-3 3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+                reservation: "m5 12 4 4L19 6",
+                pickup: "M6 8V3h12v5M6 18H4V9h16v9h-2m-12-5h12v8H6z",
+                renewed: "M20 7v5h-5M4 17v-5h5m-4.1-3A8 8 0 0 1 19 7l1 5M4 12l1 5a8 8 0 0 0 14.1-2"
+            };
+            const formatRequestResponseTime = (request) => {
+                const timestamp = request.respondedAt || request.updatedAt || request.createdAt || request.date;
+                const date = new Date(timestamp);
+                return Number.isNaN(date.getTime()) ? String(timestamp || "Recently") : date.toLocaleString();
+            };
+            const writeStudentRequestReadState = (storageKey, reference) => {
+                const serialized = window.localStorage.getItem(storageKey);
+                if (serialized === null) return;
+                const records = JSON.parse(serialized);
+                if (!Array.isArray(records)) throw new Error("The shared student request data is invalid.");
+                const request = records.find((item) => item.reference === reference);
+                if (!request) return;
+                request.studentRead = true;
+                window.localStorage.setItem(storageKey, JSON.stringify(records));
+                const inMemoryRecords = storageKey === adminReservationStorageKey
+                    ? adminManagedReservations
+                    : storageKey === renewalRequestsStorageKey
+                        ? studentRenewalRequests
+                        : studentPrintScanRequests;
+                const inMemoryRequest = inMemoryRecords.find((item) => item.reference === reference);
+                if (inMemoryRequest) inMemoryRequest.studentRead = true;
+            };
+            const refreshRequestNotifications = () => {
+                const responseNotifications = [];
+                const addResponseNotification = (request, requestType, storageKey, details, kind, target, action) => {
+                    if (!["Approved", "Declined", "Ready for Pickup"].includes(request.status)) return;
+                    const reason = request.status === "Declined" && request.declineReason
+                        ? ` Reason: ${request.declineReason}`
+                        : "";
+                    responseNotifications.push({
+                        id: `request:${request.reference}`,
+                        kind,
+                        title: request.status,
+                        message: `${requestType}: ${details}${reason}`,
+                        time: formatRequestResponseTime(request),
+                        target,
+                        action,
+                        requestStorageKey: storageKey,
+                        requestReference: request.reference,
+                        unread: request.studentRead !== true,
+                    });
+                };
+                adminManagedReservations.forEach((request) => {
+                    const details = request.type === "Study Room"
+                        ? `${request.item || request.room} • ${formatReservationDate(request.date)} • ${formatReservationTime(request.startTime)}–${formatReservationTime(request.endTime)}`
+                        : request.item || request.title;
+                    addResponseNotification(
+                        request,
+                        request.type === "Study Room" ? "Study Room Reservation" : "Book Hold",
+                        adminReservationStorageKey,
+                        details,
+                        "reservation",
+                        "#reservations",
+                        ""
+                    );
+                });
+                studentRenewalRequests.forEach((request) => {
+                    const details = request.books.map((book) => (
+                        `${book.title} (new due date ${book.newDueDate})`
+                    )).join("; ");
+                    addResponseNotification(
+                        request,
+                        "Renewal",
+                        renewalRequestsStorageKey,
+                        details,
+                        "renewed",
+                        "#quick-actions",
+                        "print-scan"
+                    );
+                });
+                studentPrintScanRequests.forEach((request) => {
+                    const details = (request.details || [])
+                        .filter(([label]) => label !== "Notes")
+                        .map(([label, value]) => `${label}: ${value}`)
+                        .join(" • ") || `${request.type} request for ${request.date}`;
+                    addResponseNotification(
+                        request,
+                        `${request.type} Request`,
+                        printScanRequestsStorageKey,
+                        details,
+                        request.status === "Ready for Pickup" ? "pickup" : "reservation",
+                        "#quick-actions",
+                        "print-scan"
+                    );
+                });
+                notificationRecords.splice(
+                    sampleNotificationRecords.length,
+                    notificationRecords.length - sampleNotificationRecords.length,
+                    ...responseNotifications
+                );
+            };
+            const renderNotifications = () => {
+                refreshRequestNotifications();
+                const visibleNotifications = notificationRecords.filter((notification) => (
+                    activeNotificationTab === "all" || notification.unread
+                ));
+                notificationList.replaceChildren();
+                visibleNotifications.forEach((notification) => {
+                    const listItem = document.createElement("li");
+                    const button = addTextElement(listItem, "button", `notification-item${notification.unread ? " is-unread" : ""}`, "");
+                    button.type = "button";
+                    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                    icon.setAttribute("viewBox", "0 0 24 24");
+                    icon.setAttribute("fill", "none");
+                    icon.setAttribute("aria-hidden", "true");
+                    const iconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    iconPath.setAttribute("d", notificationIconPaths[notification.kind]);
+                    iconPath.setAttribute("stroke", "currentColor");
+                    iconPath.setAttribute("stroke-width", "1.7");
+                    iconPath.setAttribute("stroke-linecap", "round");
+                    iconPath.setAttribute("stroke-linejoin", "round");
+                    icon.append(iconPath);
+                    const iconContainer = addTextElement(button, "span", "notification-icon", "");
+                    iconContainer.setAttribute("aria-hidden", "true");
+                    iconContainer.append(icon);
+                    const copy = addTextElement(button, "span", "notification-copy", "");
+                    const titleLine = addTextElement(copy, "span", "notification-title-line", "");
+                    addTextElement(titleLine, "span", "notification-title", notification.title);
+                    const unreadDot = addTextElement(titleLine, "span", "notification-unread-dot", "");
+                    unreadDot.setAttribute("aria-hidden", "true");
+                    unreadDot.hidden = !notification.unread;
+                    addTextElement(copy, "span", "notification-message", notification.message);
+                    const time = addTextElement(copy, "time", "notification-time", notification.time);
+                    button.setAttribute("aria-label", `${notification.title}. ${notification.message} ${notification.time}. ${notification.unread ? "Unread" : "Read"}`);
+                    button.addEventListener("click", () => {
+                        notification.unread = false;
+                        if (notification.requestStorageKey) {
+                            writeStudentRequestReadState(
+                                notification.requestStorageKey,
+                                notification.requestReference
+                            );
+                        }
+                        renderNotifications();
+                        closeNotificationPanel();
+                        closeProfileMenu();
+                        closeSettingsMenu();
+                        closeMenu();
+                        const destination = document.querySelector(notification.target);
+                        if (destination) destination.scrollIntoView({ behavior: "smooth", block: "center" });
+                        if (notification.action === "print-scan") {
+                            const printScanButton = document.querySelector("#printScanRequestButton");
+                            if (printScanButton) {
+                                printScanButton.focus({ preventScroll: true });
+                                printScanButton.click();
+                            }
+                        } else if (notification.loanTitle) {
+                            const loan = student.loans.find((item) => item.title === notification.loanTitle);
+                            if (loan && loanRowElements.has(loan.id)) {
+                                loanRowElements.get(loan.id).renewButton.focus({ preventScroll: true });
+                            }
+                        }
+                    });
+                    listItem.append(button);
+                    notificationList.append(listItem);
+                });
+                notificationList.hidden = visibleNotifications.length === 0;
+                notificationEmpty.hidden = visibleNotifications.length > 0;
+                allNotificationsTab.setAttribute("aria-selected", String(activeNotificationTab === "all"));
+                allNotificationsTab.tabIndex = activeNotificationTab === "all" ? 0 : -1;
+                unreadNotificationsTab.setAttribute("aria-selected", String(activeNotificationTab === "unread"));
+                unreadNotificationsTab.tabIndex = activeNotificationTab === "unread" ? 0 : -1;
+                notificationList.setAttribute(
+                    "aria-labelledby",
+                    activeNotificationTab === "all" ? "allNotificationsTab" : "unreadNotificationsTab"
+                );
+                updateNotificationBadge();
+            };
+            const syncStudentRequestState = () => {
+                adminManagedReservations = readAdminReservations();
+                studentRenewalRequests = readStudentRequestList(
+                    renewalRequestsStorageKey,
+                    ["Renewal"],
+                    renewalRequestStatuses
+                );
+                studentPrintScanRequests = readStudentRequestList(
+                    printScanRequestsStorageKey,
+                    ["Print", "Scan"],
+                    printScanRequestStatuses
+                );
+                applyApprovedRenewals();
+                renderReservations();
+                if (!savedReadingListModal.hidden) renderSavedReadingList();
+                renderNotifications();
+            };
+            window.addEventListener("storage", (event) => {
+                if (
+                    event.key !== null
+                    && ![
+                        adminReservationStorageKey,
+                        renewalRequestsStorageKey,
+                        printScanRequestsStorageKey,
+                    ].includes(event.key)
+                ) return;
+                syncStudentRequestState();
+            });
+            window.addEventListener("cec-student-requests-updated", syncStudentRequestState);
+            const closeMenu = () => {
+                nav.classList.remove("is-open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.setAttribute("aria-label", "Open menu");
+            };
+            const closeProfileMenu = () => {
+                profileMenu.hidden = true;
+                profileButton.setAttribute("aria-expanded", "false");
+            };
+            const closeSettingsMenu = () => {
+                settingsDropdown.hidden = true;
+                settingsButton.setAttribute("aria-expanded", "false");
+            };
+            const closeNotificationPanel = () => {
+                notificationPanel.hidden = true;
+                notificationButton.setAttribute("aria-expanded", "false");
+            };
+            const refreshDueSoonSummary = () => {
+                const dueSoonLoans = getDueSoonLoans();
+                dueSoonCountElement.textContent = String(dueSoonLoans.length);
+                dueSoonBadge.hidden = dueSoonLoans.length === 0;
+                dueSoonNote.textContent = dueSoonLoans.length
+                    ? `Due in ${dueSoonLoans[0].daysLeft} days (${dueSoonLoans[0].dueDate})`
+                    : "No items due soon";
+                updateNotificationBadge();
+            };
+            const parseDueDate = (dueDate) => {
+                const match = String(dueDate).match(/^([A-Za-z]{3})\s+(\d{1,2})(?:,\s*(\d{4}))?$/);
+                const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                if (!match || !months.includes(match[1])) {
+                    throw new Error(`Invalid sample loan due date: ${dueDate}`);
+                }
+                return new Date(Number(match[3] || 2026), months.indexOf(match[1]), Number(match[2]));
+            };
+            const getNextDueDate = (loan) => {
+                const nextDate = parseDueDate(loan.dueDate);
+                nextDate.setDate(nextDate.getDate() + 7);
+                return new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit" }).format(nextDate);
+            };
+            // Client checks are for this sample only. A real server must recheck overdue status, holds, fine balances, and renewal limits.
+            const getRenewalBlockReason = (loan) => {
+                if (loan.overdue || loan.daysLeft < 0) return "Overdue books cannot be renewed.";
+                if (loan.reservedByOtherStudent) return "Reserved by another student.";
+                if (student.unpaidFines > 0) return "Unpaid fines must be cleared first.";
+                if (loan.renewalsUsed >= 2) return "Maximum of 2 renewals reached.";
+                if (studentRenewalRequests.some((request) => (
+                    request.status === "Pending"
+                    && request.books.some((book) => book.title === loan.title)
+                ))) return "A renewal request is pending admin review.";
+                return "";
+            };
+            const updateLoanRow = (loan) => {
+                const elements = loanRowElements.get(loan.id);
+                if (!elements) return;
+                elements.dueBadge.className = `due-badge ${loan.daysLeft <= 3 ? "gold" : "blue"}`;
+                elements.dueBadge.textContent = `${loan.dueDate} (${loan.daysLeft} days left)`;
+                const reason = getRenewalBlockReason(loan);
+                elements.renewButton.disabled = Boolean(reason);
+                elements.renewButton.title = reason || "Renew this book";
+                elements.renewButton.setAttribute("aria-label", reason ? `Renew ${loan.title}: ${reason}` : `Renew ${loan.title}`);
+            };
+            const updateAllLoanRows = () => student.loans.forEach(updateLoanRow);
+            const applyApprovedRenewals = () => {
+                const newlyApproved = studentRenewalRequests.filter((request) => (
+                    request.status === "Approved" && !appliedRenewalReferences.has(request.reference)
+                ));
+                if (!newlyApproved.length) return;
+                const activityKey = "cec-demo-renewal-activity";
+                const priorActivity = JSON.parse(window.sessionStorage.getItem(activityKey) || "[]");
+                if (!Array.isArray(priorActivity)) throw new Error("The sample renewal activity data is invalid.");
+                const createdAt = new Date().toISOString();
+                const activity = [];
+                newlyApproved.forEach((request) => {
+                    request.books.forEach((book) => {
+                        const loan = student.loans.find((item) => item.title === book.title);
+                        if (!loan) throw new Error(`The approved renewal references an unknown loan: ${book.title}`);
+                        loan.dueDate = book.newDueDate;
+                        loan.daysLeft = book.daysLeftAfter;
+                        loan.renewalsUsed = book.renewalsUsedAfter;
+                        updateLoanRow(loan);
+                        activity.push({ title: loan.title, dueDate: loan.dueDate, createdAt });
+                    });
+                    appliedRenewalReferences.add(request.reference);
+                });
+                window.sessionStorage.setItem(
+                    activityKey,
+                    JSON.stringify([...activity, ...priorActivity].slice(0, 5))
+                );
+                refreshDueSoonSummary();
+            };
+            const updateRenewalSelection = () => {
+                const eligibleCheckboxes = [...renewalBookList.querySelectorAll(".renewal-checkbox:not(:disabled)")];
+                const selectedCount = eligibleCheckboxes.filter((checkbox) => checkbox.checked).length;
+                selectAllEligible.checked = eligibleCheckboxes.length > 0 && selectedCount === eligibleCheckboxes.length;
+                selectAllEligible.indeterminate = selectedCount > 0 && selectedCount < eligibleCheckboxes.length;
+                renewalEligibleNote.textContent = eligibleCheckboxes.length
+                    ? `${eligibleCheckboxes.length} eligible book${eligibleCheckboxes.length === 1 ? "" : "s"}`
+                    : "No books are currently eligible";
+            };
+            const renderRenewalBooks = (selectedLoanId = null) => {
+                renewalBookList.replaceChildren();
+                if (student.loans.length === 0) {
+                    addTextElement(renewalBookList, "p", "loan-empty", "There are no books to renew.");
+                }
+                student.loans.forEach((loan) => {
+                    const reason = getRenewalBlockReason(loan);
+                    const card = document.createElement("article");
+                    card.className = `renewal-book-card${reason ? " is-ineligible" : ""}`;
+                    const checkbox = addTextElement(card, "input", "renewal-checkbox", "");
+                    checkbox.type = "checkbox";
+                    checkbox.value = loan.id;
+                    checkbox.setAttribute("aria-label", `Select ${loan.title} for renewal`);
+                    checkbox.disabled = Boolean(reason);
+                    checkbox.checked = !reason && loan.id === selectedLoanId;
+                    checkbox.addEventListener("change", updateRenewalSelection);
+                    const cover = addTextElement(card, "span", "book-cover", "");
+                    cover.setAttribute("aria-hidden", "true");
+                    const copy = addTextElement(card, "span", "renewal-book-copy", "");
+                    addTextElement(copy, "strong", "renewal-book-title", loan.title);
+                    addTextElement(copy, "span", "renewal-book-author", loan.author);
+                    addTextElement(copy, "span", "renewal-book-detail", `Current due date: ${loan.dueDate} • ${loan.daysLeft} days left`);
+                    addTextElement(copy, "span", "renewal-book-detail", `Renewals used: ${loan.renewalsUsed} of 2`);
+                    addTextElement(copy, "span", "renewal-new-date", `New due date: ${getNextDueDate(loan)}`);
+                    if (reason) addTextElement(copy, "span", "renewal-reason", reason);
+                    renewalBookList.append(card);
+                });
+                updateRenewalSelection();
+            };
+            const closeRenewalModal = () => {
+                renewalModal.hidden = true;
+                renewalForm.hidden = false;
+                renewalConfirmation.hidden = true;
+                renewalForm.reset();
+                selectAllEligible.indeterminate = false;
+                renewalError.textContent = "";
+            };
+            const openRenewalModal = (selectedLoanId = null) => {
+                renewalForm.hidden = false;
+                renewalConfirmation.hidden = true;
+                renewalError.textContent = "";
+                selectAllEligible.checked = false;
+                renderRenewalBooks(selectedLoanId);
+                renewalModal.hidden = false;
+                const firstEligible = renewalBookList.querySelector(".renewal-checkbox:not(:disabled)");
+                (firstEligible || renewalModal.querySelector(".reservation-modal-close")).focus();
+            };
+            const closeLibraryAdminModal = () => {
+                askLibraryAdminModal.hidden = true;
+                askLibraryAdminForm.reset();
+                askLibraryAdminForm.hidden = false;
+                askLibraryAdminConfirmation.hidden = true;
+                libraryAdminSubjectError.textContent = "";
+                libraryAdminMessageError.textContent = "";
+                libraryAdminSubjectError.hidden = true;
+                libraryAdminMessageError.hidden = true;
+                askLibraryAdminButton.focus();
+            };
+            const openLibraryAdminModal = () => {
+                askLibraryAdminForm.reset();
+                askLibraryAdminForm.hidden = false;
+                askLibraryAdminConfirmation.hidden = true;
+                libraryAdminSubjectError.textContent = "";
+                libraryAdminMessageError.textContent = "";
+                libraryAdminSubjectError.hidden = true;
+                libraryAdminMessageError.hidden = true;
+                askLibraryAdminModal.hidden = false;
+                libraryAdminSubject.focus();
+            };
+            const updateSavedReadingListCount = () => {
+                savedReadingListCount.textContent = `${savedBooks.length} ${savedBooks.length === 1 ? "item" : "items"}`;
+            };
+            const updateSaveButtons = () => {
+                saveBookButtons.forEach((button) => {
+                    const card = button.closest("[data-saved-book-type]");
+                    const title = card.querySelector("h3").textContent.trim();
+                    const id = getSavedBookId(title, card.dataset.savedBookType);
+                    const isSaved = savedBooks.some((book) => book.id === id);
+                    button.setAttribute("aria-pressed", String(isSaved));
+                    button.setAttribute(
+                        "aria-label",
+                        isSaved ? `Remove ${title} from Saved Reading List` : `Save ${title} to Saved Reading List`
+                    );
+                    button.querySelector("[data-save-book-label]").textContent = isSaved ? "Saved" : "Save";
+                });
+            };
+            const renderSavedReadingList = () => {
+                savedBookList.replaceChildren();
+                const query = savedListSearch.value.trim().toLocaleLowerCase();
+                const visibleBooks = savedBooks.filter((book) => (
+                    (selectedSavedBookType === "all" || book.type === selectedSavedBookType)
+                    && (!query || `${book.title} ${book.author} ${book.type}`.toLocaleLowerCase().includes(query))
+                ));
+
+                savedListEmpty.hidden = savedBooks.length > 0;
+                savedBookList.hidden = savedBooks.length === 0 || visibleBooks.length === 0;
+                savedListNoResults.hidden = savedBooks.length === 0 || visibleBooks.length > 0;
+                visibleBooks.forEach((book) => {
+                    const item = document.createElement("article");
+                    item.className = "saved-book-item";
+                    const cover = addTextElement(item, "span", "saved-book-cover", "");
+                    cover.setAttribute("aria-hidden", "true");
+                    const details = addTextElement(item, "div", "saved-book-details", "");
+                    addTextElement(details, "strong", "saved-book-title", book.title);
+                    addTextElement(details, "span", "saved-book-meta", `By ${book.author}`);
+                    addTextElement(details, "span", "saved-book-meta", book.type);
+                    addTextElement(details, "span", "saved-book-meta", book.availability);
+                    const savedDate = new Intl.DateTimeFormat(undefined, {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                    }).format(new Date(book.savedAt));
+                    addTextElement(details, "span", "saved-book-meta", `Date saved: ${savedDate}`);
+
+                    const actions = addTextElement(details, "div", "saved-book-actions", "");
+                    if (book.type === "Book" && book.availability.toLowerCase().startsWith("available")) {
+                        const pendingHold = student.reservations.some((reservation) => (
+                            typeof reservation !== "string"
+                            && reservation.type === "Book Hold"
+                            && reservation.title === book.title
+                        )) || adminManagedReservations.some((reservation) => (
+                            reservation.type === "Book Hold"
+                            && reservation.item === book.title
+                            && ["Pending", "Approved"].includes(reservation.status)
+                        ));
+                        const reserveButton = addTextElement(
+                            actions,
+                            "button",
+                            "",
+                            pendingHold ? "Requested" : "Reserve"
+                        );
+                        reserveButton.type = "button";
+                        reserveButton.disabled = pendingHold;
+                        reserveButton.setAttribute(
+                            "aria-label",
+                            pendingHold ? `${book.title} reservation requested` : `Reserve ${book.title}`
+                        );
+                        reserveButton.addEventListener("click", () => {
+                            saveStudentReservationRequest({
+                                type: "Book Hold",
+                                item: book.title,
+                                date: dateValueFor(new Date()),
+                                startTime: "12:00",
+                                endTime: "12:00",
+                            });
+                            renderReservations();
+                            savedListStatus.textContent = `Reservation request submitted for ${book.title}.`;
+                            renderSavedReadingList();
+                        });
+                    } else if (book.type === "E-Book") {
+                        const readButton = addTextElement(actions, "button", "", "Read Online");
+                        readButton.type = "button";
+                        readButton.setAttribute("aria-label", `Read ${book.title} online`);
+                        readButton.addEventListener("click", () => {
+                            savedListStatus.textContent = `${book.title} is available to read online in this demo.`;
+                        });
+                    }
+
+                    const removeButton = addTextElement(actions, "button", "saved-book-remove", "Remove");
+                    removeButton.type = "button";
+                    removeButton.setAttribute("aria-label", `Remove ${book.title} from Saved Reading List`);
+                    removeButton.addEventListener("click", () => removeSavedBook(book.id));
+                    savedBookList.append(item);
+                });
+            };
+            const persistSavedBooks = (nextSavedBooks) => {
+                window.localStorage.setItem(savedBooksStorageKey, JSON.stringify(nextSavedBooks));
+                savedBooks = nextSavedBooks;
+                updateSavedReadingListCount();
+                updateSaveButtons();
+                if (!savedReadingListModal.hidden) renderSavedReadingList();
+            };
+            const removeSavedBook = (id) => {
+                const index = savedBooks.findIndex((book) => book.id === id);
+                if (index < 0) return;
+                const nextSavedBooks = [...savedBooks];
+                const [removedBook] = nextSavedBooks.splice(index, 1);
+                lastRemovedSavedBook = { book: removedBook, index };
+                savedListStatus.textContent = `${removedBook.title} removed from Saved Reading List.`;
+                undoSavedBookButton.hidden = false;
+                persistSavedBooks(nextSavedBooks);
+            };
+            const getSavedBookFromCard = (button) => {
+                const card = button.closest("[data-saved-book-type]");
+                const title = card.querySelector("h3").textContent.trim();
+                const type = card.dataset.savedBookType;
+                const author = card.dataset.savedBookAuthor;
+                const availability = card.dataset.savedBookAvailability;
+                if (!title || !["Book", "E-Book"].includes(type) || !author || !availability) {
+                    throw new Error("The selected catalog item has incomplete sample data.");
+                }
+                return { id: getSavedBookId(title, type), title, author, type, availability };
+            };
+            const toggleSavedBook = (button) => {
+                const book = getSavedBookFromCard(button);
+                const existingIndex = savedBooks.findIndex((item) => item.id === book.id);
+                if (existingIndex >= 0) {
+                    removeSavedBook(book.id);
+                    return;
+                }
+                lastRemovedSavedBook = null;
+                undoSavedBookButton.hidden = true;
+                savedListStatus.textContent = "";
+                persistSavedBooks([{ ...book, savedAt: new Date().toISOString() }, ...savedBooks]);
+            };
+            const openSavedReadingList = () => {
+                savedReadingListModal.hidden = false;
+                renderSavedReadingList();
+                savedListSearch.focus();
+            };
+            const closeSavedReadingList = () => {
+                savedReadingListModal.hidden = true;
+                savedReadingListButton.focus();
+            };
+            const getLibraryHours = (day) => {
+                if (day >= 1 && day <= 5) return { open: 7 * 60 + 30, close: 17 * 60 + 30 };
+                if (day === 6) return { open: 8 * 60, close: 12 * 60 };
+                return null;
+            };
+            const dateValueFor = (date) => {
+                const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+                return localDate.toISOString().slice(0, 10);
+            };
+            const dateFromValue = (value) => {
+                const [year, month, day] = value.split("-").map(Number);
+                return new Date(year, month - 1, day);
+            };
+            const timeValueFor = (minutes) => (
+                `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
+            );
+            const minutesFromTime = (value) => {
+                if (!value) return NaN;
+                const [hours, minutes] = value.split(":").map(Number);
+                return hours * 60 + minutes;
+            };
+            const setReservationError = (text) => { reservationError.textContent = text; };
+            const getNextReservationSlot = () => {
+                const now = new Date();
+                const today = dateValueFor(now);
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                for (let offset = 0; offset < 14; offset += 1) {
+                    const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+                    const hours = getLibraryHours(candidate.getDay());
+                    if (!hours) continue;
+                    const earliest = offset === 0
+                        ? Math.max(hours.open, Math.ceil((currentMinutes + 1) / 15) * 15)
+                        : hours.open;
+                    if (earliest + 15 <= hours.close) {
+                        return {
+                            date: offset === 0 ? today : dateValueFor(candidate),
+                            start: earliest,
+                            end: Math.min(earliest + 60, hours.close),
+                        };
+                    }
+                }
+                return null;
+            };
+            const updateReservationTimeConstraints = () => {
+                const dateValue = reservationDate.value;
+                if (!dateValue) return false;
+                const selectedDate = dateFromValue(dateValue);
+                const hours = getLibraryHours(selectedDate.getDay());
+                const today = dateValueFor(new Date());
+                if (!hours) {
+                    setReservationError("Reservations are not available on Sundays.");
+                    return false;
+                }
+                if (dateValue < today) {
+                    setReservationError("Choose today or a future date.");
+                    return false;
+                }
+
+                let earliest = hours.open;
+                if (dateValue === today) {
+                    const now = new Date();
+                    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                    earliest = Math.max(earliest, Math.ceil((currentMinutes + 1) / 15) * 15);
+                }
+                const latestStart = hours.close - 15;
+                if (earliest > latestStart) {
+                    setReservationError("No reservation times remain on this date. Choose another date.");
+                    return false;
+                }
+
+                reservationStart.min = timeValueFor(earliest);
+                reservationStart.max = timeValueFor(latestStart);
+                let startMinutes = minutesFromTime(reservationStart.value);
+                if (!Number.isFinite(startMinutes) || startMinutes < earliest || startMinutes > latestStart) {
+                    startMinutes = earliest;
+                    reservationStart.value = timeValueFor(startMinutes);
+                }
+                reservationEnd.min = timeValueFor(startMinutes + 15);
+                reservationEnd.max = timeValueFor(hours.close);
+                let endMinutes = minutesFromTime(reservationEnd.value);
+                if (
+                    !Number.isFinite(endMinutes)
+                    || endMinutes <= startMinutes
+                    || endMinutes > hours.close
+                    || endMinutes - startMinutes > 120
+                ) {
+                    endMinutes = Math.min(startMinutes + 60, hours.close);
+                    reservationEnd.value = timeValueFor(endMinutes);
+                }
+                return true;
+            };
+            const updateRoomAvailability = () => {
+                const now = new Date();
+                const nowDate = dateValueFor(now);
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                const hours = getLibraryHours(now.getDay());
+                const inOpenHours = Boolean(hours && nowMinutes >= hours.open && nowMinutes < hours.close);
+                const isBooked = roomReservations.some((booking) => (
+                    booking.room === "Room 204"
+                    && booking.date === nowDate
+                    && nowMinutes >= booking.startMinutes
+                    && nowMinutes < booking.endMinutes
+                ));
+                const available = inOpenHours && !isBooked;
+                roomAvailabilityBadge.textContent = `Room 204 ${available ? "Available" : "Unavailable"}`;
+                roomAvailabilityBadge.classList.toggle("available-badge", available);
+                roomAvailabilityBadge.classList.toggle("unavailable-badge", !available);
+                roomAvailabilityBadge.setAttribute("aria-label", `Room 204 ${available ? "available" : "unavailable"} right now`);
+            };
+            const closeReservationModal = () => {
+                reservationModal.hidden = true;
+                reservationForm.hidden = false;
+                reservationConfirmation.hidden = true;
+                reservationForm.reset();
+                setReservationError("");
+            };
+            const openReservationModal = () => {
+                reservationForm.reset();
+                reservationForm.hidden = false;
+                reservationConfirmation.hidden = true;
+                setReservationError("");
+                const slot = getNextReservationSlot();
+                reservationDate.min = dateValueFor(new Date());
+                if (!slot) {
+                    setReservationError("No reservation times are currently available.");
+                } else {
+                    reservationDate.value = slot.date;
+                    reservationStart.value = timeValueFor(slot.start);
+                    reservationEnd.value = timeValueFor(slot.end);
+                    updateReservationTimeConstraints();
+                }
+                reservationModal.hidden = false;
+                reservationModal.querySelector("#reservationRoom").focus();
+            };
+
+            applyApprovedRenewals();
+            updateAllLoanRows();
+            refreshDueSoonSummary();
+            updateSavedReadingListCount();
+            updateSaveButtons();
+            renderNotifications();
+
+            const applyFilters = () => {
+                const query = searchInput.value.trim().toLowerCase();
+                let visibleLoans = 0;
+                let visibleRecommendations = 0;
+
+                loanRows.forEach((row) => {
+                    const matchesCategory = selectedCategory === "all" || row.dataset.category === selectedCategory;
+                    const matchesQuery = !query || row.dataset.search.includes(query);
+                    const visible = matchesCategory && matchesQuery;
+                    row.hidden = !visible;
+                    if (visible) visibleLoans += 1;
+                });
+                recommendationCards.forEach((card) => {
+                    const matchesCategory = selectedCategory === "all" || card.dataset.category === selectedCategory;
+                    const matchesQuery = !query || card.dataset.search.includes(query);
+                    const visible = matchesCategory && matchesQuery;
+                    card.hidden = !visible;
+                    if (visible) visibleRecommendations += 1;
+                });
+
+                loanEmpty.hidden = visibleLoans > 0;
+                recommendationEmpty.hidden = visibleRecommendations > 0;
+                loanEmpty.textContent = query ? "No borrowed books match your search." : "No borrowed books match this filter.";
+                recommendationEmpty.textContent = query ? "No recommendations match your search." : "No recommendations match this filter.";
+            };
+
+            searchForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                applyFilters();
+            });
+            searchInput.addEventListener("input", applyFilters);
+            filterButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    selectedCategory = button.dataset.filter;
+                    filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+                    applyFilters();
+                });
+            });
+
+            saveBookButtons.forEach((button) => {
+                button.addEventListener("click", () => toggleSavedBook(button));
+            });
+            savedReadingListButton.addEventListener("click", openSavedReadingList);
+            savedListSearch.addEventListener("input", renderSavedReadingList);
+            savedListFilterButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    selectedSavedBookType = button.dataset.savedFilter;
+                    savedListFilterButtons.forEach((filterButton) => {
+                        filterButton.setAttribute(
+                            "aria-pressed",
+                            String(filterButton.dataset.savedFilter === selectedSavedBookType)
+                        );
+                    });
+                    renderSavedReadingList();
+                });
+            });
+            undoSavedBookButton.addEventListener("click", () => {
+                if (!lastRemovedSavedBook) return;
+                const { book, index } = lastRemovedSavedBook;
+                const nextSavedBooks = [...savedBooks];
+                if (!nextSavedBooks.some((savedBook) => savedBook.id === book.id)) {
+                    nextSavedBooks.splice(Math.min(index, nextSavedBooks.length), 0, book);
+                }
+                lastRemovedSavedBook = null;
+                undoSavedBookButton.hidden = true;
+                savedListStatus.textContent = `${book.title} restored to Saved Reading List.`;
+                persistSavedBooks(nextSavedBooks);
+            });
+            document.querySelectorAll("[data-close-saved-list]").forEach((button) => {
+                button.addEventListener("click", closeSavedReadingList);
+            });
+            savedReadingListModal.addEventListener("click", (event) => {
+                if (event.target === savedReadingListModal) closeSavedReadingList();
+            });
+            window.addEventListener("storage", (event) => {
+                if (event.key !== savedBooksStorageKey && event.key !== null) return;
+                savedBooks = parseSavedBooks(event.key === null ? null : event.newValue);
+                updateSavedReadingListCount();
+                updateSaveButtons();
+                if (!savedReadingListModal.hidden) renderSavedReadingList();
+            });
+
+            document.querySelector("#renewBooksButton").addEventListener("click", () => openRenewalModal());
+            selectAllEligible.addEventListener("change", () => {
+                renewalBookList.querySelectorAll(".renewal-checkbox:not(:disabled)").forEach((checkbox) => {
+                    checkbox.checked = selectAllEligible.checked;
+                });
+                updateRenewalSelection();
+            });
+            renewalForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const selectedLoans = [...renewalBookList.querySelectorAll(".renewal-checkbox:checked")]
+                    .map((checkbox) => student.loans.find((loan) => loan.id === checkbox.value))
+                    .filter(Boolean);
+                if (selectedLoans.length === 0) {
+                    renewalError.textContent = "Please select a book to renew.";
+                    return;
+                }
+
+                // A real server must recheck eligibility and persist the renewal request before it reaches an administrator.
+                const blockedLoan = selectedLoans.find((loan) => getRenewalBlockReason(loan));
+                if (blockedLoan) {
+                    renewalError.textContent = getRenewalBlockReason(blockedLoan);
+                    renderRenewalBooks();
+                    return;
+                }
+
+                const renewals = selectedLoans.map((loan) => ({
+                    loan,
+                    dueDate: getNextDueDate(loan),
+                }));
+                const createdAt = new Date().toISOString();
+                const reference = `REN-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+                const request = {
+                    reference,
+                    type: "Renewal",
+                    studentId: student.schoolId,
+                    studentName: student.name,
+                    books: renewals.map(({ loan, dueDate }) => ({
+                        title: loan.title,
+                        author: loan.author,
+                        currentDueDate: loan.dueDate,
+                        newDueDate: dueDate,
+                        daysLeftAfter: loan.daysLeft + 7,
+                        renewalsUsedAfter: loan.renewalsUsed + 1,
+                    })),
+                    status: "Pending",
+                    createdAt,
+                    adminRead: false,
+                    studentRead: true,
+                };
+                studentRenewalRequests = [request, ...studentRenewalRequests];
+                // Production must store and authorize this renewal request on the server.
+                window.localStorage.setItem(renewalRequestsStorageKey, JSON.stringify(studentRenewalRequests));
+                window.dispatchEvent(new CustomEvent("cec-student-requests-updated"));
+                renewalConfirmationList.replaceChildren();
+                renewals.forEach(({ loan, dueDate }) => {
+                    addTextElement(
+                        renewalConfirmationList,
+                        "span",
+                        "",
+                        `${loan.title} — new due date ${dueDate}`
+                    );
+                });
+                message.textContent = `Renewal request sent for admin approval. Reference: ${reference}.`;
+                renewalError.textContent = "";
+                renewalForm.hidden = true;
+                renewalConfirmation.hidden = false;
+                renewalConfirmation.querySelector("button").focus();
+            });
+            document.querySelectorAll("[data-close-renewal]").forEach((button) => {
+                button.addEventListener("click", closeRenewalModal);
+            });
+            renewalModal.addEventListener("click", (event) => {
+                if (event.target === renewalModal) closeRenewalModal();
+            });
+
+            askLibraryAdminButton.addEventListener("click", openLibraryAdminModal);
+            askLibraryAdminForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const hasSubject = Boolean(libraryAdminSubject.value);
+                const hasMessage = Boolean(libraryAdminMessage.value.trim());
+                libraryAdminSubjectError.textContent = hasSubject ? "" : "This field is required.";
+                libraryAdminMessageError.textContent = hasMessage ? "" : "This field is required.";
+                libraryAdminSubjectError.hidden = hasSubject;
+                libraryAdminMessageError.hidden = hasMessage;
+                if (!hasSubject || !hasMessage) {
+                    (hasSubject ? libraryAdminMessage : libraryAdminSubject).focus();
+                    return;
+                }
+
+                askLibraryAdminForm.hidden = true;
+                askLibraryAdminConfirmation.hidden = false;
+                askLibraryAdminConfirmation.querySelector("button").focus();
+            });
+            document.querySelectorAll("[data-close-library-admin]").forEach((button) => {
+                button.addEventListener("click", closeLibraryAdminModal);
+            });
+            askLibraryAdminModal.addEventListener("click", (event) => {
+                if (event.target === askLibraryAdminModal) closeLibraryAdminModal();
+            });
+
+            document.querySelector("#reserveStudyRoomButton").addEventListener("click", openReservationModal);
+            reservationDate.addEventListener("change", () => {
+                setReservationError("");
+                if (!reservationDate.value) return;
+                const selectedDate = dateFromValue(reservationDate.value);
+                if (reservationDate.value < dateValueFor(new Date())) {
+                    reservationDate.value = "";
+                    setReservationError("Choose today or a future date.");
+                    return;
+                }
+                if (selectedDate.getDay() === 0) {
+                    reservationDate.value = "";
+                    setReservationError("Reservations are not available on Sundays.");
+                    return;
+                }
+                updateReservationTimeConstraints();
+            });
+            reservationStart.addEventListener("change", () => {
+                setReservationError("");
+                updateReservationTimeConstraints();
+            });
+            reservationEnd.addEventListener("change", () => setReservationError(""));
+            reservationForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const room = document.querySelector("#reservationRoom").value;
+                const dateValue = reservationDate.value;
+                if (!dateValue) {
+                    setReservationError("Choose a reservation date.");
+                    reservationDate.focus();
+                    return;
+                }
+                const date = dateFromValue(dateValue);
+                const hours = getLibraryHours(date.getDay());
+                const today = dateValueFor(new Date());
+                if (dateValue < today) {
+                    setReservationError("Choose today or a future date.");
+                    reservationDate.focus();
+                    return;
+                }
+                if (!hours) {
+                    setReservationError("Reservations are not available on Sundays.");
+                    reservationDate.focus();
+                    return;
+                }
+
+                const startMinutes = minutesFromTime(reservationStart.value);
+                const endMinutes = minutesFromTime(reservationEnd.value);
+                if (!Number.isFinite(startMinutes) || !Number.isFinite(endMinutes)) {
+                    setReservationError("Choose a valid start and end time.");
+                    return;
+                }
+                const now = new Date();
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                if (startMinutes < hours.open || endMinutes > hours.close) {
+                    setReservationError(
+                        date.getDay() === 6
+                            ? "Saturday reservations must be between 8:00 AM and 12:00 PM."
+                            : "Weekday reservations must be between 7:30 AM and 5:30 PM."
+                    );
+                    return;
+                }
+                if (dateValue === today && startMinutes <= nowMinutes) {
+                    setReservationError("The start time must be later than the current time.");
+                    return;
+                }
+                if (endMinutes <= startMinutes) {
+                    setReservationError("The end time must be after the start time.");
+                    return;
+                }
+                if (endMinutes - startMinutes > 120) {
+                    setReservationError("Reservations can be up to 2 hours.");
+                    return;
+                }
+
+                const overlapping = roomReservations.some((booking) => (
+                    booking.room === room
+                    && booking.date === dateValue
+                    && startMinutes < booking.endMinutes
+                    && endMinutes > booking.startMinutes
+                ));
+                if (overlapping) {
+                    setReservationError("That room is already reserved during this time. Choose another time.");
+                    return;
+                }
+
+                const reservation = {
+                    type: "Study Room",
+                    room,
+                    date: dateValue,
+                    startTime: reservationStart.value,
+                    endTime: reservationEnd.value,
+                    startMinutes,
+                    endMinutes,
+                    students: Number(document.querySelector("#reservationStudents").value),
+                    purpose: document.querySelector("#reservationPurpose").value.trim(),
+                    status: "Pending",
+                };
+                if (!Number.isInteger(reservation.students) || reservation.students < 1) {
+                    setReservationError("Enter at least one student.");
+                    document.querySelector("#reservationStudents").focus();
+                    return;
+                }
+
+                roomReservations.push(reservation);
+                saveStudentReservationRequest({
+                    type: "Study Room",
+                    item: room,
+                    date: dateValue,
+                    startTime: reservation.startTime,
+                    endTime: reservation.endTime,
+                    purpose: reservation.purpose,
+                    students: reservation.students,
+                });
+                renderReservations();
+                updateRoomAvailability();
+                const confirmationDetails = `${room} • ${formatReservationDate(dateValue)} • ${formatReservationTime(reservation.startTime)}–${formatReservationTime(reservation.endTime)}`;
+                reservationConfirmationDetails.textContent = confirmationDetails;
+                message.textContent = `Your reservation request was sent: ${confirmationDetails}.`;
+                setReservationError("");
+                reservationForm.hidden = true;
+                reservationConfirmation.hidden = false;
+                reservationConfirmation.querySelector("button").focus();
+            });
+            document.querySelectorAll("[data-close-reservation]").forEach((button) => {
+                button.addEventListener("click", closeReservationModal);
+            });
+            reservationModal.addEventListener("click", (event) => {
+                if (event.target === reservationModal) closeReservationModal();
+            });
+            updateRoomAvailability();
+            window.setInterval(updateRoomAvailability, 60 * 1000);
+
+            notificationButton.addEventListener("click", () => {
+                if (!notificationPanel.hidden) {
+                    closeNotificationPanel();
+                    return;
+                }
+                closeProfileMenu();
+                closeSettingsMenu();
+                closeMenu();
+                notificationPanel.hidden = false;
+                notificationButton.setAttribute("aria-expanded", "true");
+            });
+            markAllNotificationsRead.addEventListener("click", () => {
+                notificationRecords.forEach((notification) => {
+                    notification.unread = false;
+                    if (notification.requestStorageKey) {
+                        writeStudentRequestReadState(
+                            notification.requestStorageKey,
+                            notification.requestReference
+                        );
+                    }
+                });
+                renderNotifications();
+            });
+            allNotificationsTab.addEventListener("click", () => {
+                activeNotificationTab = "all";
+                renderNotifications();
+            });
+            unreadNotificationsTab.addEventListener("click", () => {
+                activeNotificationTab = "unread";
+                renderNotifications();
+            });
+            allNotificationsTab.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowRight") {
+                    activeNotificationTab = "unread";
+                    renderNotifications();
+                    unreadNotificationsTab.focus();
+                }
+            });
+            unreadNotificationsTab.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowLeft") {
+                    activeNotificationTab = "all";
+                    renderNotifications();
+                    allNotificationsTab.focus();
+                }
+            });
+            menuToggle.addEventListener("click", () => {
+                const open = menuToggle.getAttribute("aria-expanded") === "true";
+                if (!open) {
+                    closeProfileMenu();
+                    closeNotificationPanel();
+                    closeSettingsMenu();
+                }
+                nav.classList.toggle("is-open", !open);
+                menuToggle.setAttribute("aria-expanded", String(!open));
+                menuToggle.setAttribute("aria-label", open ? "Open menu" : "Close menu");
+            });
+            nav.querySelectorAll("a").forEach((link) => {
+                link.addEventListener("click", () => {
+                    if (["#top", "#loans", "#reservations"].includes(link.getAttribute("href"))) {
+                        nav.querySelectorAll("a").forEach((item) => item.removeAttribute("aria-current"));
+                        link.setAttribute("aria-current", "page");
+                    }
+                    closeMenu();
+                    closeSettingsMenu();
+                });
+            });
+
+            profileButton.addEventListener("click", () => {
+                const open = profileButton.getAttribute("aria-expanded") === "true";
+                if (!open) {
+                    closeMenu();
+                    closeNotificationPanel();
+                    closeSettingsMenu();
+                }
+                profileMenu.hidden = open;
+                profileButton.setAttribute("aria-expanded", String(!open));
+            });
+            settingsButton.addEventListener("click", () => {
+                const open = settingsButton.getAttribute("aria-expanded") === "true";
+                if (!open) {
+                    closeMenu();
+                    closeProfileMenu();
+                    closeNotificationPanel();
+                }
+                settingsDropdown.hidden = open;
+                settingsButton.setAttribute("aria-expanded", String(!open));
+            });
+            document.addEventListener("click", (event) => {
+                if (!profileMenu.contains(event.target) && !profileButton.contains(event.target)) {
+                    closeProfileMenu();
+                }
+                if (!notificationMenu.contains(event.target)) closeNotificationPanel();
+                if (!settingsMenuContainer.contains(event.target)) closeSettingsMenu();
+                if (!nav.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closeMenu();
+                    closeProfileMenu();
+                    closeNotificationPanel();
+                    closeSettingsMenu();
+                    if (!reservationModal.hidden) closeReservationModal();
+                    if (!renewalModal.hidden) closeRenewalModal();
+                    if (!askLibraryAdminModal.hidden) closeLibraryAdminModal();
+                    if (!savedReadingListModal.hidden) closeSavedReadingList();
+                }
+            });
+
+            document.body.hidden = false;
+        })();
+    </script>
+    <script>
+        (() => {
+            const student = JSON.parse(document.querySelector("#student-record").textContent);
+            const modal = document.querySelector("#printScanRequestModal");
+            const trigger = document.querySelector("#printScanRequestButton");
+            const requestForm = document.querySelector("#printScanRequestForm");
+            const tabs = [...document.querySelectorAll(".print-scan-tab")];
+            const panels = [...document.querySelectorAll("[data-print-scan-panel]")];
+            const tabList = document.querySelector(".print-scan-tabs");
+            const summary = document.querySelector("#printScanRequestSummary");
+            const summaryRows = document.querySelector("#printScanRequestSummaryRows");
+            const requestError = document.querySelector("#printScanRequestError");
+            const primaryButton = document.querySelector("#printScanRequestPrimary");
+            const editButton = document.querySelector("#editPrintScanRequest");
+            const confirmation = document.querySelector("#printScanRequestConfirmation");
+            const confirmationReference = document.querySelector("#printScanRequestReference");
+            const requestList = document.querySelector("#printScanRequestList");
+            const requestEmpty = document.querySelector("#printScanRequestEmpty");
+            const requestMessage = document.querySelector("#printScanRequestMessage");
+            const pagesMode = document.querySelector("#printRequestPagesMode");
+            const rangeField = document.querySelector("#printRequestRangeField");
+            const pageRange = document.querySelector("#printRequestPageRange");
+            const pickupDate = document.querySelector("#printRequestPickupDate");
+            const scanDate = document.querySelector("#scanRequestDate");
+            const statusValues = ["Pending", "Processing", "Approved", "Declined", "Ready for Pickup", "Completed"];
+            const owner = String(student.schoolId || "").trim().toLowerCase();
+            if (!owner) throw new Error("The signed-in student has no library ID.");
+            const storageKey = `cec-library-print-scan-requests:${encodeURIComponent(owner)}`;
+            const renewalStorageKey = `cec-library-renewal-requests:${encodeURIComponent(owner)}`;
+            const dateValueFor = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, "0");
+                const day = String(date.getDate()).padStart(2, "0");
+                return `${year}-${month}-${day}`;
+            };
+            const dateFromValue = (value) => {
+                const [year, month, day] = value.split("-").map(Number);
+                return new Date(year, month - 1, day);
+            };
+            const isDateValue = (value) => {
+                if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+                const parsed = dateFromValue(value);
+                return dateValueFor(parsed) === value;
+            };
+            const parseRequests = (serialized) => {
+                if (serialized === null) return [];
+                const parsed = JSON.parse(serialized);
+                if (!Array.isArray(parsed)) throw new Error("The print and scan request data is invalid.");
+                const seenReferences = new Set();
+                for (const request of parsed) {
+                    if (
+                        !request
+                        || typeof request.reference !== "string"
+                        || !request.reference
+                        || seenReferences.has(request.reference)
+                        || !["Print", "Scan"].includes(request.type)
+                        || !isDateValue(request.date)
+                        || !statusValues.includes(request.status)
+                    ) {
+                        throw new Error("The print and scan request data contains an invalid request.");
+                    }
+                    seenReferences.add(request.reference);
+                }
+                return parsed;
+            };
+            let requests = parseRequests(window.localStorage.getItem(storageKey));
+            const parseRenewalRequests = (serialized) => {
+                if (serialized === null) return [];
+                const parsed = JSON.parse(serialized);
+                if (!Array.isArray(parsed)) throw new Error("The renewal request data is invalid.");
+                if (parsed.some((request) => (
+                    !request
+                    || typeof request.reference !== "string"
+                    || request.type !== "Renewal"
+                    || !["Pending", "Approved", "Declined"].includes(request.status)
+                    || !Array.isArray(request.books)
+                ))) {
+                    throw new Error("The renewal request data contains an invalid request.");
+                }
+                return parsed;
+            };
+            let renewalRequests = parseRenewalRequests(window.localStorage.getItem(renewalStorageKey));
+            let activeType = "print";
+            let activeTrigger = null;
+            let stage = "editing";
+            let draft = null;
+
+            const setTab = (type) => {
+                activeType = type;
+                tabs.forEach((tab) => {
+                    const selected = tab.id === (type === "print" ? "printRequestTab" : "scanRequestTab");
+                    tab.setAttribute("aria-selected", String(selected));
+                    tab.tabIndex = selected ? 0 : -1;
+                });
+                panels.forEach((panel) => {
+                    const selected = panel.dataset.printScanPanel === type;
+                    panel.hidden = !selected;
+                    panel.querySelectorAll("input, select, textarea").forEach((field) => {
+                        field.disabled = !selected;
+                    });
+                });
+                updatePageRange();
+            };
+            const updatePageRange = () => {
+                const isCustom = activeType === "print" && pagesMode.value === "custom";
+                rangeField.hidden = !isCustom;
+                pageRange.disabled = !isCustom;
+                pageRange.required = isCustom;
+            };
+            const setError = (message) => {
+                requestError.textContent = message;
+                requestError.hidden = !message;
+            };
+            const formatDate = (value) => dateFromValue(value).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+            });
+            const formatTime = (value) => {
+                const [hour, minute] = value.split(":").map(Number);
+                return new Date(2000, 0, 1, hour, minute).toLocaleTimeString(undefined, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                });
+            };
+            const getLibraryHours = (day) => {
+                if (day >= 1 && day <= 5) return { open: 7 * 60 + 30, close: 17 * 60 + 30 };
+                if (day === 6) return { open: 8 * 60, close: 12 * 60 };
+                return null;
+            };
+            const validateAppointment = (dateValue, timeValue) => {
+                if (dateValue < dateValueFor(new Date())) return "Choose a date that is not in the past.";
+                const selectedDate = dateFromValue(dateValue);
+                const hours = getLibraryHours(selectedDate.getDay());
+                if (!hours) return "The library is closed on Sundays.";
+                const [hour, minute] = timeValue.split(":").map(Number);
+                const totalMinutes = hour * 60 + minute;
+                if (totalMinutes < hours.open || totalMinutes > hours.close) {
+                    return "Choose a time during library hours: Monday–Friday, 7:30 AM–5:30 PM; Saturday, 8:00 AM–12:00 PM.";
+                }
+                const appointment = new Date(
+                    selectedDate.getFullYear(),
+                    selectedDate.getMonth(),
+                    selectedDate.getDate(),
+                    hour,
+                    minute
+                );
+                if (appointment < new Date()) return "Choose a time that has not already passed.";
+                return "";
+            };
+            const validateFile = () => {
+                const file = document.querySelector("#printRequestFile").files[0];
+                if (!file) return "Choose a file to print.";
+                const extension = file.name.split(".").pop().toLowerCase();
+                const acceptedTypes = {
+                    pdf: ["application/pdf"],
+                    docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+                    jpg: ["image/jpeg"],
+                    jpeg: ["image/jpeg"],
+                    png: ["image/png"],
+                };
+                if (!Object.prototype.hasOwnProperty.call(acceptedTypes, extension)) {
+                    return "Choose a PDF, DOCX, JPG, or PNG file.";
+                }
+                if (file.type && !acceptedTypes[extension].includes(file.type.toLowerCase())) {
+                    return "The selected file type does not match its extension.";
+                }
+                if (file.size > 10 * 1024 * 1024) return "The file must be 10 MB or smaller.";
+                return "";
+            };
+            const validatePageRange = () => {
+                const value = pageRange.value.trim();
+                const ranges = value.split(",").map((item) => item.trim());
+                if (!value || ranges.some((range) => !/^\d+(?:-\d+)?$/.test(range))) {
+                    return "Enter a valid page range, such as 1-5, 8.";
+                }
+                for (const range of ranges) {
+                    const [start, end = start] = range.split("-").map(Number);
+                    if (start < 1 || end < start) return "Page ranges must start at 1 or higher and run forward.";
+                }
+                return "";
+            };
+            const getRequestDetails = () => {
+                if (activeType === "print") {
+                    const fileError = validateFile();
+                    if (fileError) return { error: fileError };
+                    const rangeError = pagesMode.value === "custom" ? validatePageRange() : "";
+                    if (rangeError) return { error: rangeError };
+                    const date = pickupDate.value;
+                    const time = document.querySelector("#printRequestPickupTime").value;
+                    const appointmentError = validateAppointment(date, time);
+                    if (appointmentError) return { error: appointmentError };
+                    const file = document.querySelector("#printRequestFile").files[0];
+                    return {
+                        date,
+                        rows: [
+                            ["Request type", "Print"],
+                            ["File", file.name],
+                            ["Copies", document.querySelector("#printRequestCopies").value],
+                            ["Pages", pagesMode.value === "all" ? "All pages" : pageRange.value.trim()],
+                            ["Color", document.querySelector("#printRequestColor").value],
+                            ["Paper size", document.querySelector("#printRequestPaper").value],
+                            ["Sides", document.querySelector("#printRequestSides").value],
+                            ["Pickup", `${formatDate(date)} at ${formatTime(time)}`],
+                            ["Notes", document.querySelector("#printRequestNotes").value.trim() || "None"],
+                        ],
+                    };
+                }
+                const date = scanDate.value;
+                const time = document.querySelector("#scanRequestTime").value;
+                const appointmentError = validateAppointment(date, time);
+                if (appointmentError) return { error: appointmentError };
+                return {
+                    date,
+                    rows: [
+                        ["Request type", "Scan"],
+                        ["Document title", document.querySelector("#scanDocumentTitle").value.trim()],
+                        ["Number of pages", document.querySelector("#scanDocumentPages").value],
+                        ["Output format", document.querySelector("#scanOutputFormat").value],
+                        ["Color", document.querySelector("#scanRequestColor").value],
+                        ["Bring document", `${formatDate(date)} at ${formatTime(time)}`],
+                        ["Notes", document.querySelector("#scanRequestNotes").value.trim() || "None"],
+                    ],
+                };
+            };
+            const renderSummary = (rows) => {
+                summaryRows.replaceChildren();
+                rows.forEach(([label, value]) => {
+                    const row = document.createElement("div");
+                    row.className = "print-scan-summary-row";
+                    const name = document.createElement("span");
+                    name.textContent = label;
+                    const detail = document.createElement("strong");
+                    detail.textContent = value;
+                    row.append(name, detail);
+                    summaryRows.append(row);
+                });
+            };
+            const persistRequests = (nextRequests) => {
+                try {
+                    // Production should authorize and persist requests on the server, then enqueue an admin notification.
+                    window.localStorage.setItem(storageKey, JSON.stringify(nextRequests));
+                } catch {
+                    setError("Could not save the request in this browser. Check your storage settings and try again.");
+                    return false;
+                }
+                requests = nextRequests;
+                return true;
+            };
+            const renderRequests = () => {
+                requestList.replaceChildren();
+                const requestRows = [
+                    ...requests.map((request) => ({
+                        request,
+                        kind: "print-scan",
+                        displayType: `${request.type} Request`,
+                        displayDate: formatDate(request.date),
+                        details: (request.details || [])
+                            .filter(([label]) => label !== "Notes")
+                            .map(([label, value]) => `${label}: ${value}`)
+                            .join(" • "),
+                    })),
+                    ...renewalRequests.map((request) => ({
+                        request,
+                        kind: "renewal",
+                        displayType: "Renewal",
+                        displayDate: request.createdAt
+                            ? new Date(request.createdAt).toLocaleDateString()
+                            : "Recently",
+                        details: request.books.map((book) => (
+                            `${book.title} • New due date ${book.newDueDate}`
+                        )).join("; "),
+                    })),
+                ];
+                requestEmpty.hidden = requestRows.length > 0;
+                requestRows.forEach(({ request, kind, displayType, displayDate, details: requestDetails }) => {
+                    const row = document.createElement("article");
+                    row.className = "print-scan-request-row";
+                    const detailsBlock = document.createElement("div");
+                    detailsBlock.className = "print-scan-request-details";
+                    [
+                        ["Reference", request.reference, ""],
+                        ["Type", displayType, ""],
+                        ["Details", requestDetails, ""],
+                        ["Date", displayDate, ""],
+                        ["Status", request.status, "print-scan-request-status"],
+                    ].forEach(([label, value, className]) => {
+                        const item = document.createElement("span");
+                        if (className) item.className = className;
+                        item.textContent = label;
+                        const content = document.createElement("strong");
+                        content.textContent = value;
+                        item.append(content);
+                        detailsBlock.append(item);
+                    });
+                    row.append(detailsBlock);
+                    if (kind === "print-scan" && request.status === "Pending") {
+                        const cancelButton = document.createElement("button");
+                        cancelButton.type = "button";
+                        cancelButton.className = "print-scan-request-cancel";
+                        cancelButton.dataset.cancelPrintScan = request.reference;
+                        cancelButton.textContent = "Cancel Request";
+                        cancelButton.setAttribute("aria-label", `Cancel pending request ${request.reference}`);
+                        row.append(cancelButton);
+                    }
+                    requestList.append(row);
+                });
+            };
+            const createReference = () => {
+                let reference;
+                do {
+                    reference = `PSR-${dateValueFor(new Date()).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+                } while (requests.some((request) => request.reference === reference));
+                return reference;
+            };
+            const resetDraft = () => {
+                requestForm.reset();
+                activeType = "print";
+                stage = "editing";
+                draft = null;
+                setTab("print");
+                tabList.hidden = false;
+                panels.forEach((panel) => {
+                    panel.hidden = panel.dataset.printScanPanel !== "print";
+                });
+                summary.hidden = true;
+                requestForm.hidden = false;
+                confirmation.hidden = true;
+                editButton.hidden = true;
+                primaryButton.textContent = "Review Request";
+                setError("");
+                requestMessage.textContent = "";
+                pickupDate.min = dateValueFor(new Date());
+                scanDate.min = dateValueFor(new Date());
+            };
+            const openModal = (event) => {
+                activeTrigger = event.currentTarget;
+                resetDraft();
+                renderRequests();
+                modal.hidden = false;
+                modal.querySelector("[data-close-print-scan]").focus();
+            };
+            const closeModal = () => {
+                modal.hidden = true;
+                if (activeTrigger) activeTrigger.focus();
+            };
+
+            tabs.forEach((tab) => {
+                tab.addEventListener("click", () => {
+                    if (stage !== "editing") return;
+                    setTab(tab.id === "printRequestTab" ? "print" : "scan");
+                    setError("");
+                });
+            });
+            tabList.addEventListener("keydown", (event) => {
+                if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+                event.preventDefault();
+                const nextType = activeType === "print" ? "scan" : "print";
+                setTab(nextType);
+                tabs.find((tab) => tab.getAttribute("aria-selected") === "true").focus();
+            });
+            pagesMode.addEventListener("change", updatePageRange);
+            requestForm.addEventListener("input", () => setError(""));
+            requestForm.addEventListener("change", () => setError(""));
+            requestForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                if (stage === "editing") {
+                    setError("");
+                    if (!requestForm.reportValidity()) return;
+                    draft = getRequestDetails();
+                    if (draft.error) {
+                        setError(draft.error);
+                        return;
+                    }
+                    renderSummary(draft.rows);
+                    tabList.hidden = true;
+                    panels.forEach((panel) => { panel.hidden = true; });
+                    summary.hidden = false;
+                    editButton.hidden = false;
+                    primaryButton.textContent = "Submit Request";
+                    stage = "review";
+                    primaryButton.focus();
+                    return;
+                }
+                if (stage !== "review" || !draft) return;
+                setError("");
+                const reference = createReference();
+                const request = {
+                    reference,
+                    type: activeType === "print" ? "Print" : "Scan",
+                    studentId: student.schoolId,
+                    studentName: student.name,
+                    date: draft.date,
+                    status: "Pending",
+                    details: draft.rows,
+                    createdAt: new Date().toISOString(),
+                    adminRead: false,
+                    studentRead: true,
+                };
+                if (!persistRequests([request, ...requests])) return;
+                window.dispatchEvent(new CustomEvent("cec-student-requests-updated"));
+                renderRequests();
+                confirmationReference.textContent = `Reference number: ${reference}`;
+                requestForm.hidden = true;
+                confirmation.hidden = false;
+                requestMessage.textContent = "";
+            });
+            editButton.addEventListener("click", () => {
+                if (stage !== "review") return;
+                stage = "editing";
+                tabList.hidden = false;
+                panels.forEach((panel) => {
+                    panel.hidden = panel.dataset.printScanPanel !== activeType;
+                });
+                summary.hidden = true;
+                editButton.hidden = true;
+                primaryButton.textContent = "Review Request";
+                setTab(activeType);
+            });
+            requestList.addEventListener("click", (event) => {
+                const cancelButton = event.target.closest("[data-cancel-print-scan]");
+                if (!cancelButton) return;
+                const reference = cancelButton.dataset.cancelPrintScan;
+                const request = requests.find((item) => item.reference === reference);
+                if (!request || request.status !== "Pending") return;
+                const nextRequests = requests.filter((item) => item.reference !== reference);
+                if (persistRequests(nextRequests)) {
+                    requestMessage.textContent = `Request ${reference} cancelled.`;
+                    renderRequests();
+                }
+            });
+            trigger.addEventListener("click", openModal);
+            document.querySelectorAll("[data-close-print-scan]").forEach((button) => {
+                button.addEventListener("click", closeModal);
+            });
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) closeModal();
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && !modal.hidden) closeModal();
+            });
+            window.addEventListener("storage", (event) => {
+                if (
+                    event.key !== null
+                    && event.key !== storageKey
+                    && event.key !== renewalStorageKey
+                ) return;
+                requests = parseRequests(window.localStorage.getItem(storageKey));
+                renewalRequests = parseRenewalRequests(window.localStorage.getItem(renewalStorageKey));
+                renderRequests();
+            });
+            window.addEventListener("cec-student-requests-updated", () => {
+                requests = parseRequests(window.localStorage.getItem(storageKey));
+                renewalRequests = parseRenewalRequests(window.localStorage.getItem(renewalStorageKey));
+                renderRequests();
+            });
+            pickupDate.min = dateValueFor(new Date());
+            scanDate.min = dateValueFor(new Date());
+            updatePageRange();
+            renderRequests();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+
+
+<div class="profile-picture-backdrop" id="profilePictureModal" hidden>
+    <section class="profile-picture-dialog" role="dialog" aria-modal="true" aria-labelledby="profilePictureTitle">
+        <div class="profile-picture-dialog-head">
+            <h2 id="profilePictureTitle">Edit Profile Picture</h2>
+            <button class="profile-picture-close" type="button" data-close-profile-picture aria-label="Close profile picture options">×</button>
+        </div>
+        <div class="profile-picture-content">
+            <div class="profile-picture-stage" data-picture-stage="choose">
+                <p>Choose how you would like to add a profile picture.</p>
+                <div class="profile-picture-options">
+                    <button class="profile-picture-choice" id="takeProfilePhoto" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.5" stroke="currentColor" stroke-width="1.7"/></svg>
+                        Take Photo
+                    </button>
+                    <button class="profile-picture-choice" id="chooseProfilePicture" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Upload Picture
+                    </button>
+                    <button class="profile-picture-secondary" type="button" data-close-profile-picture>Cancel</button>
+                </div>
+            </div>
+            <div class="profile-picture-stage" data-picture-stage="camera" hidden>
+                <p>Position your face inside the circle guide.</p>
+                <div class="profile-picture-camera-frame">
+                    <video class="profile-picture-video" id="profilePictureVideo" autoplay playsinline muted></video>
+                    <span class="profile-picture-guide" aria-hidden="true"></span>
+                </div>
+                <p class="profile-picture-message" id="profilePictureCameraError" role="alert" hidden></p>
+                <div class="profile-picture-actions">
+                    <button class="profile-picture-primary" id="captureProfilePhoto" type="button">Capture</button>
+                    <button class="profile-picture-secondary" id="switchProfileCamera" type="button" hidden>Switch Camera</button>
+                    <button class="profile-picture-secondary" id="cameraUploadFallback" type="button" hidden>Upload Picture</button>
+                    <button class="profile-picture-secondary" type="button" data-close-profile-picture>Cancel</button>
+                </div>
+            </div>
+            <div class="profile-picture-stage" data-picture-stage="captured" hidden>
+                <div class="profile-picture-preview" id="capturedProfilePreview" role="img" aria-label="Captured profile picture preview"></div>
+                <p>Use this as your profile picture?</p>
+                <div class="profile-picture-actions">
+                    <button class="profile-picture-primary" id="useCapturedProfilePhoto" type="button">Yes, Use Photo</button>
+                    <button class="profile-picture-secondary" id="retryProfileCamera" type="button">Try Again</button>
+                    <button class="profile-picture-secondary" type="button" data-close-profile-picture>Cancel</button>
+                </div>
+            </div>
+            <div class="profile-picture-stage" data-picture-stage="upload" hidden>
+                <div class="profile-picture-preview" id="uploadedProfilePreview" role="img" aria-label="Selected profile picture preview"></div>
+                <p>Preview of your selected picture.</p>
+                <p class="profile-picture-message" id="profilePictureUploadError" role="alert" hidden></p>
+                <div class="profile-picture-actions">
+                    <button class="profile-picture-primary" id="saveUploadedProfilePhoto" type="button">Upload</button>
+                    <button class="profile-picture-secondary" id="chooseAnotherProfilePicture" type="button">Choose Another</button>
+                    <button class="profile-picture-secondary" type="button" data-close-profile-picture>Cancel</button>
+                </div>
+            </div>
+            <input id="profilePictureFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+        </div>
+    </section>
+</div>
+<script>
+    (() => {
+        const modal = document.querySelector("#profilePictureModal");
+        const openButton = document.querySelector("#editProfilePicture");
+        const fileInput = document.querySelector("#profilePictureFile");
+        const video = document.querySelector("#profilePictureVideo");
+        const cameraError = document.querySelector("#profilePictureCameraError");
+        const uploadError = document.querySelector("#profilePictureUploadError");
+        const switchButton = document.querySelector("#switchProfileCamera");
+        const fallbackButton = document.querySelector("#cameraUploadFallback");
+        const pictureElements = [...document.querySelectorAll("[data-profile-picture]")];
+        const stages = [...modal.querySelectorAll("[data-picture-stage]")];
+        const status = document.querySelector("[data-profile-picture-status]");
+        let cameraStream = null;
+        let cameraDevices = [];
+        let activeCameraIndex = 0;
+        let pendingPicture = "";
+        let cameraRequest = 0;
+        let fileReadRequest = 0;
+
+        const showStage = (stageName) => {
+            stages.forEach((stage) => {
+                stage.hidden = stage.dataset.pictureStage !== stageName;
+            });
+        };
+        const stopCamera = () => {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((track) => track.stop());
+                cameraStream = null;
+            }
+            video.srcObject = null;
+        };
+        const closeModal = () => {
+            cameraRequest += 1;
+            fileReadRequest += 1;
+            stopCamera();
+            modal.hidden = true;
+            pendingPicture = "";
+            fileInput.value = "";
+            openButton.focus();
+        };
+        const showCameraError = (message) => {
+            stopCamera();
+            showStage("camera");
+            cameraError.textContent = message;
+            cameraError.hidden = false;
+            fallbackButton.hidden = false;
+            switchButton.hidden = true;
+        };
+        const startCamera = async (deviceId) => {
+            const request = ++cameraRequest;
+            stopCamera();
+            cameraError.textContent = "";
+            cameraError.hidden = true;
+            fallbackButton.hidden = true;
+            switchButton.hidden = true;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCameraError("Camera access is not available in this browser. You can upload a picture instead.");
+                return;
+            }
+            try {
+                const videoConstraints = deviceId
+                    ? { deviceId: { exact: deviceId } }
+                    : { facingMode: { ideal: "user" } };
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: videoConstraints,
+                });
+                if (request !== cameraRequest || modal.hidden) {
+                    stream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
+                cameraStream = stream;
+                video.srcObject = stream;
+                await video.play();
+                if (request !== cameraRequest || modal.hidden) {
+                    stream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
+                showStage("camera");
+                cameraDevices = (await navigator.mediaDevices.enumerateDevices())
+                    .filter((device) => device.kind === "videoinput");
+                if (request !== cameraRequest || modal.hidden) return;
+                const activeDeviceId = cameraStream.getVideoTracks()[0].getSettings().deviceId;
+                activeCameraIndex = Math.max(0, cameraDevices.findIndex((device) => device.deviceId === activeDeviceId));
+                switchButton.hidden = cameraDevices.length < 2;
+            } catch (error) {
+                if (request !== cameraRequest || modal.hidden) return;
+                showCameraError(error.name === "NotAllowedError" || error.name === "PermissionDeniedError"
+                    ? "Camera permission was blocked. Allow camera access or upload a picture instead."
+                    : "No camera is available. You can upload a picture instead.");
+            }
+        };
+        const chooseFile = () => {
+            fileInput.value = "";
+            fileInput.click();
+        };
+        const loadSelectedFile = (file) => {
+            const request = ++fileReadRequest;
+            uploadError.textContent = "";
+            uploadError.hidden = true;
+            pendingPicture = "";
+            const preview = document.querySelector("#uploadedProfilePreview");
+            const saveButton = document.querySelector("#saveUploadedProfilePhoto");
+            saveButton.disabled = true;
+            if (!file) return;
+            const extension = file.name.split(".").pop().toLowerCase();
+            const extensionTypes = {
+                jpg: "image/jpeg",
+                jpeg: "image/jpeg",
+                png: "image/png",
+            };
+            if (
+                !Object.prototype.hasOwnProperty.call(extensionTypes, extension)
+                || file.type.toLowerCase() !== extensionTypes[extension]
+            ) {
+                uploadError.textContent = "Choose a JPG or PNG picture.";
+                uploadError.hidden = false;
+                showStage("upload");
+                preview.style.backgroundImage = "";
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                uploadError.textContent = "The picture must be 5 MB or smaller.";
+                uploadError.hidden = false;
+                showStage("upload");
+                preview.style.backgroundImage = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.addEventListener("load", () => {
+                if (request !== fileReadRequest || modal.hidden) return;
+                if (typeof reader.result !== "string") {
+                    uploadError.textContent = "Could not read the selected picture. Choose another file.";
+                    uploadError.hidden = false;
+                    return;
+                }
+                const decodedImage = new Image();
+                decodedImage.addEventListener("load", () => {
+                    if (request !== fileReadRequest || modal.hidden) return;
+                    if (!decodedImage.naturalWidth || !decodedImage.naturalHeight) {
+                        uploadError.textContent = "That file is not a valid picture. Choose a JPG or PNG.";
+                        uploadError.hidden = false;
+                        return;
+                    }
+                    pendingPicture = reader.result;
+                    preview.style.backgroundImage = `url("${pendingPicture}")`;
+                    saveButton.disabled = false;
+                    showStage("upload");
+                });
+                decodedImage.addEventListener("error", () => {
+                    if (request !== fileReadRequest || modal.hidden) return;
+                    uploadError.textContent = "That file is not a valid picture. Choose a JPG or PNG.";
+                    uploadError.hidden = false;
+                });
+                decodedImage.src = reader.result;
+            });
+            reader.addEventListener("error", () => {
+                if (request !== fileReadRequest || modal.hidden) return;
+                uploadError.textContent = "Could not read the selected picture. Choose another file.";
+                uploadError.hidden = false;
+                showStage("upload");
+            });
+            reader.readAsDataURL(file);
+        };
+        const savePicture = () => {
+            if (!pendingPicture) return;
+            pictureElements.forEach((element) => {
+                element.style.backgroundImage = `url("${pendingPicture}")`;
+                element.setAttribute("role", "img");
+                element.setAttribute("aria-label", "Profile picture");
+                element.removeAttribute("aria-hidden");
+            });
+            if (status) {
+                status.textContent = "Profile picture updated.";
+                status.hidden = false;
+                status.classList.add("profile-picture-status");
+            }
+            closeModal();
+        };
+
+        openButton.addEventListener("click", () => {
+            cameraRequest += 1;
+            fileReadRequest += 1;
+            stopCamera();
+            pendingPicture = "";
+            fileInput.value = "";
+            cameraError.hidden = true;
+            uploadError.hidden = true;
+            document.querySelector("#saveUploadedProfilePhoto").disabled = false;
+            showStage("choose");
+            modal.hidden = false;
+            modal.querySelector("[data-close-profile-picture]").focus();
+        });
+        document.querySelector("#takeProfilePhoto").addEventListener("click", () => startCamera());
+        document.querySelector("#chooseProfilePicture").addEventListener("click", chooseFile);
+        fallbackButton.addEventListener("click", chooseFile);
+        document.querySelector("#captureProfilePhoto").addEventListener("click", () => {
+            if (!video.videoWidth || !video.videoHeight) {
+                showCameraError("The camera preview is not ready yet. Try again or upload a picture.");
+                return;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext("2d");
+            if (!context) {
+                showCameraError("Could not capture the camera preview. You can upload a picture instead.");
+                return;
+            }
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            pendingPicture = canvas.toDataURL("image/jpeg", 0.9);
+            stopCamera();
+            document.querySelector("#capturedProfilePreview").style.backgroundImage = `url("${pendingPicture}")`;
+            showStage("captured");
+        });
+        switchButton.addEventListener("click", () => {
+            if (cameraDevices.length < 2) return;
+            activeCameraIndex = (activeCameraIndex + 1) % cameraDevices.length;
+            startCamera(cameraDevices[activeCameraIndex].deviceId);
+        });
+        document.querySelector("#retryProfileCamera").addEventListener("click", () => startCamera());
+        document.querySelector("#useCapturedProfilePhoto").addEventListener("click", savePicture);
+        document.querySelector("#saveUploadedProfilePhoto").addEventListener("click", savePicture);
+        document.querySelector("#chooseAnotherProfilePicture").addEventListener("click", chooseFile);
+        fileInput.addEventListener("change", () => loadSelectedFile(fileInput.files[0]));
+        document.querySelectorAll("[data-close-profile-picture]").forEach((button) => {
+            button.addEventListener("click", closeModal);
+        });
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) closeModal();
+        });
+        window.addEventListener("pagehide", () => {
+            cameraRequest += 1;
+            fileReadRequest += 1;
+            stopCamera();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (modal.hidden) return;
+            if (event.key === "Escape") {
+                closeModal();
+                return;
+            }
+            if (event.key !== "Tab") return;
+            const focusable = [...modal.querySelectorAll(
+                'button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden]), [href], video[tabindex]'
+            )].filter((element) => element.offsetParent !== null);
+            if (!focusable.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (!modal.contains(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+    })();
+</script>

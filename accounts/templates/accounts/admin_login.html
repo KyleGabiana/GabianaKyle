@@ -1,0 +1,33 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block title %}Admin sign in | CEC School Library{% endblock %}
+{% block body_class %}admin-login-page{% endblock %}
+{% block stylesheet %}
+    <link rel="stylesheet" href="{% static 'accounts/css/library-portal.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/admin.css' %}">
+{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-side auth-side-staff">
+        <p class="eyebrow">ADMIN ACCESS</p>
+        <h1>Manage the<br>collection.</h1>
+        <p>Sign in to manage books and support the school community.</p>
+        <span class="auth-side-mark" aria-hidden="true">CEC</span>
+    </div>
+    <div class="auth-panel">
+        <a class="back-link" href="{% url 'login' %}">← Choose another way to sign in</a>
+        <p class="eyebrow eyebrow-blue">CEC SCHOOL LIBRARY</p>
+        <h2>Admin sign in</h2>
+        <p class="form-description">Use your administrator account to continue.</p>
+        <form class="login-form" method="post">
+            {% csrf_token %}
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-blue button-full" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-help">Administrative access is limited to authorized administrators.</p>
+    </div>
+</section>
+{% endblock %}

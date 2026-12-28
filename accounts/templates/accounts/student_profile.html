@@ -1,0 +1,399 @@
+{% load static %}
+<!doctype html>
+<html lang="en" class="student-profile-page">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F2257">
+    <title>Student Profile | CEC Library</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/student.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}" aria-label="CEC Library dashboard">
+            <img class="placeholder logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+            <span class="brand-copy">
+                <strong>CEBU EASTERN COLLEGE</strong>
+                <span>LIBRARY</span>
+            </span>
+        </a>
+        <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+            <a href="{% url 'home' %}">Dashboard</a>
+            <a href="{% url 'landing' %}#catalog">Catalog</a>
+            <a href="{% url 'home' %}#loans">My Loans</a>
+            <a href="{% url 'home' %}#reservations">Reservations</a>
+            <a class="active" href="{% url 'student_profile' %}" aria-current="page">Profile</a>
+        </nav>
+        <div class="profile-area">
+            <div class="profile-menu">
+                <button class="profile-trigger" id="profileButton" type="button" aria-expanded="false" aria-controls="profileMenu">
+                    <span class="placeholder profile-circle" data-profile-picture aria-hidden="true"></span>
+                    <span class="profile-copy">
+                        <strong>Kyle S.</strong>
+                        <span>ID: {{ profile_id }}</span>
+                    </span>
+                    <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div class="profile-dropdown" id="profileMenu" hidden>
+                    <a href="{% url 'student_profile' %}?edit=1">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Edit Profile
+                    </a>
+                    <div class="profile-dropdown-divider" role="separator"></div>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Log Out</button>
+                    </form>
+                </div>
+            </div>
+            <button class="notification-button" type="button" aria-label="Notifications">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="notification-dot" aria-hidden="true"></span>
+            </button>
+        </div>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
+            <span class="menu-lines" aria-hidden="true"></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="profile-page">
+            <div class="profile-heading">
+                <div>
+                    <h1>Student Profile</h1>
+                    <p>Manage your library account and academic information</p>
+                    <p class="profile-status" id="profileStatus" data-profile-picture-status role="status" aria-live="polite" hidden></p>
+                </div>
+            </div>
+
+            <div class="profile-layout">
+                <aside class="card identity-card" aria-label="Library pass">
+                    <div class="large-photo-wrap">
+                        <span class="placeholder large-photo" data-profile-picture aria-label="Blank profile photo"></span>
+                        <span class="active-badge">Active</span>
+                    </div>
+                    <button class="outline-button profile-picture-action" id="editProfilePicture" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.5" stroke="currentColor" stroke-width="1.7"/></svg>
+                        Edit Profile Picture
+                    </button>
+                    <h2>{{ profile_name|default:"Kyle Santos" }}</h2>
+                    <p class="student-id">Student ID: {{ profile_id }}</p>
+                    <p class="identity-detail">{{ profile_course|default:"BS Information Technology" }} • {{ profile_year|default:"3rd Year" }}, Cebu Eastern College</p>
+                    <span class="pass-badge">Active Library Pass</span>
+                    <div class="qr-wrap">
+                        <span class="placeholder qr-placeholder" aria-label="Blank QR code placeholder"></span>
+                        <br><small>Digital Library Pass</small>
+                    </div>
+                    <button class="gold-button" id="openQr" type="button" data-open-library-pass aria-haspopup="dialog" aria-controls="libraryPassModal">View Digital QR Pass</button>
+                    <div class="stats">
+                        <h3>Library Member Stats</h3>
+                        <div class="stat-row"><span>Member Since</span><strong>Aug 2022</strong></div>
+                        <div class="stat-row"><span>Library Tier</span><strong>Regular Student</strong></div>
+                        <div class="stat-row"><span>Card Validity</span><strong>Oct 2027</strong></div>
+                    </div>
+                </aside>
+
+                <div class="content-stack">
+                    <section class="card section-card" id="personal">
+                        <div class="section-head">
+                            <h2>Personal &amp; Academic Information</h2>
+                            <button class="edit-button" id="editProfile" type="button" aria-label="Edit contact number and email preferences" title="Edit contact number and email preferences">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4Zm9-13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item"><span>Full Name</span><strong>Kyle S. Santos</strong></div>
+                            <div class="info-item"><span>Student Number</span><strong>{{ profile_id }}</strong></div>
+                            <div class="info-item"><span>Email</span><strong>k.santos@cebueasterncollege.edu.ph</strong></div>
+                            <div class="info-item"><span>Contact</span><strong id="contactValue">+63 917 123 4567</strong></div>
+                            <div class="info-item"><span>College/Department</span><strong>College of Computer Studies</strong></div>
+                            <div class="info-item"><span>Degree Program</span><strong>{{ profile_course|default:"BS Information Technology" }}</strong></div>
+                            <div class="info-item"><span>Year Level</span><strong>3rd Year (Regular)</strong></div>
+                            <div class="info-item"><span>Enrollment Status</span><strong>Enrolled • AY 2025-2026</strong></div>
+                        </div>
+                    </section>
+
+                    <section class="card section-card" aria-labelledby="activity-summary-title">
+                        <div class="section-head"><h2 id="activity-summary-title">Active Borrowed Books &amp; Activity Summary</h2></div>
+                        <div class="activity-summary">
+                            <article class="summary-box">
+                                <h3>Active Loans</h3>
+                                <p class="summary-value">3</p>
+                                <div class="cover-row" aria-label="Three blank book cover placeholders">
+                                    <span class="placeholder book-cover"></span>
+                                    <span class="placeholder book-cover"></span>
+                                    <span class="placeholder book-cover"></span>
+                                </div>
+                                <div class="due-line">Jan 18 (3 days left)<br>Feb 02 (18 days left)</div>
+                            </article>
+                            <article class="summary-box">
+                                <h3>Borrowing History</h3>
+                                <p class="summary-value">48</p>
+                                <p class="fine-note">Books Borrowed<br>Total lifetime loan count</p>
+                            </article>
+                            <article class="summary-box">
+                                <h3>Fines &amp; Notices</h3>
+                                <p class="summary-value">₱0.00</p>
+                                <p class="fine-note">Outstanding Fines</p>
+                                <span class="no-dues">No Pending Dues</span>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="card section-card" aria-labelledby="security-title">
+                        <div class="section-head"><h2 id="security-title">Account &amp; Security Settings</h2></div>
+                        <div class="settings-grid">
+                            <div class="setting-box">
+                                <h3>Change Password</h3>
+                                <p>Update your library account password.</p>
+                                <button class="outline-button" id="openPassword" type="button">Update Password</button>
+                            </div>
+                            <div class="setting-box">
+                                <h3>Email Preferences</h3>
+                                <label class="preference"><span>Loan Due Notifications</span><input id="duePreference" type="checkbox" checked></label>
+                                <label class="preference"><span>Reservation Alerts</span><input id="reservationPreference" type="checkbox" checked></label>
+                            </div>
+                            <div class="setting-box">
+                                <h3>Two-Factor Authentication</h3>
+                                <div class="toggle-row">
+                                    <span class="toggle-status" id="toggleStatus">Enabled</span>
+                                    <button class="toggle" id="twoFactorToggle" type="button" role="switch" aria-checked="true" aria-label="Two-factor authentication"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card section-card" aria-labelledby="recent-title">
+                        <div class="section-head"><h2 id="recent-title">Recent Reading Activity</h2></div>
+                        <ul class="activity-list">
+                            <li class="activity-item"><span class="activity-dot"></span><div class="activity-copy"><strong>Book Renewed</strong><span>Philippine History &amp; Culture</span></div><time class="activity-time">Today<br>10:15 AM</time></li>
+                            <li class="activity-item"><span class="activity-dot"></span><div class="activity-copy"><strong>Book Borrowed</strong><span>Data Structures &amp; Algorithms</span></div><time class="activity-time">Jan 10, 2026</time></li>
+                            <li class="activity-item"><span class="activity-dot"></span><div class="activity-copy"><strong>Study Room 204 Reserved</strong><span>Library reservation</span></div><time class="activity-time">Jan 08, 2026</time></li>
+                        </ul>
+                        <a class="history-link" href="{% url 'coming_soon' 'librarian-help' %}">View Complete Activity History →</a>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <strong>CEBU EASTERN COLLEGE LIBRARY</strong>
+                    <p>© Cebu Eastern College Library. All Rights Reserved. | Leon Kilat St., Cebu City, Philippines</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column"><strong>Quick Links</strong><a href="{% url 'home' %}">Dashboard</a><a href="{% url 'student_profile' %}">Profile</a></div>
+                    <div class="footer-column"><strong>Catalog</strong><a href="{% url 'landing' %}#catalog">Browse Catalog</a><a href="{% url 'home' %}#loans">My Loans</a></div>
+                    <div class="footer-column"><strong>Connect</strong><div class="social-icons"><a class="social-icon" href="#" aria-label="Facebook">f</a><a class="social-icon" href="#" aria-label="Instagram">i</a><a class="social-icon" href="#" aria-label="YouTube">▶</a></div></div>
+                </div>
+            </div>
+            <div class="footer-bottom">© Cebu Eastern College Library. All Rights Reserved.</div>
+        </div>
+    </footer>
+
+    {% include "accounts/library_pass_modal.html" %}
+
+    {% include "accounts/profile_picture_modal.html" %}
+
+    <div class="modal-backdrop" id="editModal" hidden role="presentation">
+        <section class="modal edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+            <div class="modal-head"><h2 id="editModalTitle">Edit Profile</h2><button class="modal-close" type="button" data-close-modal aria-label="Close">×</button></div>
+            <div class="modal-body" id="editForm">
+                <div class="readonly-grid" aria-label="Read-only student information">
+                    <div class="readonly-item"><span>Full Name</span><strong>Kyle S. Santos</strong></div>
+                    <div class="readonly-item"><span>Student Number</span><strong>{{ profile_id }}</strong></div>
+                    <div class="readonly-item"><span>Institutional Email</span><strong>k.santos@cebueasterncollege.edu.ph</strong></div>
+                    <div class="readonly-item"><span>Department</span><strong>College of Computer Studies</strong></div>
+                    <div class="readonly-item"><span>Program</span><strong>{{ profile_course|default:"BS Information Technology" }}</strong></div>
+                    <div class="readonly-item"><span>Year Level</span><strong>{{ profile_year|default:"3rd Year" }} (Regular)</strong></div>
+                    <div class="readonly-item"><span>Enrollment Status</span><strong>Enrolled • AY 2025-2026</strong></div>
+                </div>
+                <p class="edit-note">To correct your school information, please visit the Library Admin.</p>
+                <div class="form-field"><label for="contactInput">Contact Number</label><input id="contactInput" type="tel" value="+63 917 123 4567" inputmode="tel" autocomplete="tel" aria-describedby="editError" required></div>
+                <fieldset class="edit-preferences">
+                    <legend class="visually-hidden">Email Preferences</legend>
+                    <label class="preference"><span>Loan Due Notifications</span><input id="editDuePreference" type="checkbox" checked></label>
+                    <label class="preference"><span>Reservation Alerts</span><input id="editReservationPreference" type="checkbox" checked></label>
+                </fieldset>
+                <h3 class="edit-subheading">Change Password <span class="modal-note">(optional)</span></h3>
+                <p class="password-note">Leave these blank to keep your current password. Password values are never saved by this demo.</p>
+                <div class="form-field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="off" aria-describedby="editError"></div>
+                <div class="form-field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="off" aria-describedby="editError"></div>
+                <div class="form-field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="off" aria-describedby="editError"></div>
+                <div class="form-error" id="editError" role="alert"></div>
+                <div class="form-actions"><button class="cancel-button" type="button" data-close-modal>Cancel</button><button class="gold-button" id="saveProfileChanges" type="button">Save Changes</button></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (() => {
+            const nav = document.querySelector("#mainNav");
+            const menuToggle = document.querySelector("#menuToggle");
+            const profileButton = document.querySelector("#profileButton");
+            const profileMenu = document.querySelector("#profileMenu");
+            const openModal = (modal) => { modal.hidden = false; modal.querySelector("input, button")?.focus(); };
+            const closeModal = (modal) => {
+                modal.hidden = true;
+                if (modal.id === "editModal") {
+                    document.querySelector("#currentPassword").value = "";
+                    document.querySelector("#newPassword").value = "";
+                    document.querySelector("#confirmPassword").value = "";
+                    document.querySelector("#editError").textContent = "";
+                    const url = new URL(window.location.href);
+                    if (url.searchParams.has("edit")) {
+                        url.searchParams.delete("edit");
+                        window.history.replaceState({}, "", url);
+                    }
+                }
+            };
+            const editModal = document.querySelector("#editModal");
+            const openEditModal = () => {
+                document.querySelector("#contactInput").value = document.querySelector("#contactValue").textContent.trim();
+                document.querySelector("#editDuePreference").checked = document.querySelector("#duePreference").checked;
+                document.querySelector("#editReservationPreference").checked = document.querySelector("#reservationPreference").checked;
+                document.querySelector("#currentPassword").value = "";
+                document.querySelector("#newPassword").value = "";
+                document.querySelector("#confirmPassword").value = "";
+                document.querySelector("#editError").textContent = "";
+                openModal(editModal);
+            };
+
+            menuToggle.addEventListener("click", () => {
+                const open = menuToggle.getAttribute("aria-expanded") === "true";
+                nav.classList.toggle("is-open", !open);
+                menuToggle.setAttribute("aria-expanded", String(!open));
+            });
+            profileButton.addEventListener("click", () => {
+                const open = profileButton.getAttribute("aria-expanded") === "true";
+                profileMenu.hidden = open;
+                profileButton.setAttribute("aria-expanded", String(!open));
+            });
+            document.addEventListener("click", (event) => {
+                if (!profileMenu.contains(event.target) && !profileButton.contains(event.target)) {
+                    profileMenu.hidden = true;
+                    profileButton.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.querySelector("#openPassword").addEventListener("click", openEditModal);
+            document.querySelector("#editProfile").addEventListener("click", openEditModal);
+            document.querySelectorAll("[data-close-modal]").forEach((button) => {
+                button.addEventListener("click", () => closeModal(button.closest(".modal-backdrop")));
+            });
+            document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+                backdrop.addEventListener("click", (event) => { if (event.target === backdrop) closeModal(backdrop); });
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    document.querySelectorAll(".modal-backdrop").forEach((modal) => closeModal(modal));
+                    profileMenu.hidden = true;
+                    profileButton.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.querySelector("#saveProfileChanges").addEventListener("click", () => {
+                const contact = document.querySelector("#contactInput").value.trim();
+                const digits = contact.replace(/\D/g, "");
+                const error = document.querySelector("#editError");
+                if (!/^(?:09\d{9}|639\d{9})$/.test(digits)) {
+                    error.textContent = "Enter a valid Philippine mobile number.";
+                    document.querySelector("#contactInput").focus();
+                    return;
+                }
+
+                const currentPassword = document.querySelector("#currentPassword").value;
+                const newPassword = document.querySelector("#newPassword").value;
+                const confirmPassword = document.querySelector("#confirmPassword").value;
+                const isChangingPassword = Boolean(currentPassword || newPassword || confirmPassword);
+                if (isChangingPassword && !currentPassword) {
+                    error.textContent = "Enter your current password to change it.";
+                    document.querySelector("#currentPassword").focus();
+                    return;
+                }
+                if (isChangingPassword && newPassword.length < 8) {
+                    error.textContent = "Choose a new password with at least 8 characters.";
+                    document.querySelector("#newPassword").focus();
+                    return;
+                }
+                if (isChangingPassword && newPassword !== confirmPassword) {
+                    error.textContent = "The new passwords do not match.";
+                    document.querySelector("#confirmPassword").focus();
+                    return;
+                }
+
+                error.textContent = "";
+                document.querySelector("#contactValue").textContent = contact;
+                document.querySelector("#duePreference").checked = document.querySelector("#editDuePreference").checked;
+                document.querySelector("#reservationPreference").checked = document.querySelector("#editReservationPreference").checked;
+                closeModal(editModal);
+                const status = document.querySelector("#profileStatus");
+                status.textContent = "Profile updated successfully.";
+                status.hidden = false;
+            });
+            document.querySelector("#twoFactorToggle").addEventListener("click", (event) => {
+                const enabled = event.currentTarget.getAttribute("aria-checked") === "true";
+                event.currentTarget.setAttribute("aria-checked", String(!enabled));
+                document.querySelector("#toggleStatus").textContent = enabled ? "Disabled" : "Enabled";
+                document.querySelector("#toggleStatus").style.color = enabled ? "#C3CCE1" : "#93ECB9";
+            });
+
+            const renewalActivity = JSON.parse(
+                window.sessionStorage.getItem("cec-demo-renewal-activity") || "[]"
+            );
+            if (!Array.isArray(renewalActivity)) {
+                throw new Error("The sample renewal activity data is invalid.");
+            }
+            const activityList = document.querySelector(".activity-list");
+            renewalActivity.slice(0, 5).reverse().forEach((activity) => {
+                if (
+                    !activity
+                    || typeof activity.title !== "string"
+                    || typeof activity.dueDate !== "string"
+                    || typeof activity.createdAt !== "string"
+                ) {
+                    throw new Error("A sample renewal activity entry is invalid.");
+                }
+                const activityDate = new Date(activity.createdAt);
+                if (Number.isNaN(activityDate.getTime())) {
+                    throw new Error("A sample renewal activity timestamp is invalid.");
+                }
+                const item = document.createElement("li");
+                item.className = "activity-item";
+                const dot = document.createElement("span");
+                dot.className = "activity-dot";
+                const copy = document.createElement("div");
+                copy.className = "activity-copy";
+                const title = document.createElement("strong");
+                title.textContent = "Book Renewed";
+                const details = document.createElement("span");
+                details.textContent = `${activity.title} • New due date ${activity.dueDate}`;
+                copy.append(title, details);
+                const time = document.createElement("time");
+                time.className = "activity-time";
+                time.dateTime = activityDate.toISOString();
+                time.textContent = `Today ${activityDate.toLocaleTimeString(undefined, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                })}`;
+                item.append(dot, copy, time);
+                activityList.insertBefore(item, activityList.firstElementChild);
+            });
+            while (activityList.children.length > 5) {
+                activityList.lastElementChild.remove();
+            }
+
+            if (new URLSearchParams(window.location.search).get("edit") === "1") {
+                openEditModal();
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+{% load static %}
+<!doctype html>
+<html lang="en" class="library-portal-page">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0A1A45">
+    <title>Library Account Portal | Cebu Eastern College</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/library-portal.css' %}">
+    
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'landing' %}" aria-label="Cebu Eastern College Library home">
+                <img class="logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+                <span class="brand-copy">
+                    <strong>CEBU EASTERN COLLEGE</strong>
+                    <span>LIBRARY</span>
+                </span>
+            </a>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open navigation menu" aria-controls="portalNavigation" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <nav class="header-navigation" id="portalNavigation" aria-label="Main navigation">
+                <a class="home-link" href="{% url 'landing' %}">← Back to Home</a>
+                <a href="{% url 'landing' %}#catalog">Catalog</a>
+                <a href="{% url 'landing' %}#digital-resources">E-Resources</a>
+                <a href="{% url 'landing' %}#contact">Help</a>
+                <div class="header-account-actions">
+                <span id="headerIdentity" hidden></span>
+                <form id="portalLogoutForm" method="post" action="{% url 'logout' %}" hidden>
+                    {% csrf_token %}
+                    <button class="logout-button" id="logoutButton" type="submit">Log Out</button>
+                </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="screen" id="loginScreen">
+            <div class="auth-layout">
+                <div class="login-card">
+                    <div class="card-heading">
+                        <img class="card-logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+                        <p class="card-school-name">CEBU EASTERN COLLEGE</p>
+                        <p class="card-school-library">LIBRARY</p>
+                        <h1 id="loginTitle">STUDENT LOGIN</h1>
+                        <p>Access your CEC Library account</p>
+                    </div>
+
+                    <div class="role-tabs" role="group" aria-label="Choose account type">
+                        <button class="role-tab" type="button" data-login-role="student" aria-pressed="true">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                <path d="M6.5 11.2v4.1c3.3 2.5 7.7 2.5 11 0v-4.1M21.5 9v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Student
+                        </button>
+                        <button class="role-tab" type="button" data-login-role="admin" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M12 3 20 6v5c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Admin
+                        </button>
+                    </div>
+
+                    <form id="loginForm" method="post" action="{% url 'login_authenticate' %}" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" id="loginRole" name="role" value="student">
+                        <div class="field">
+                            <label for="loginIdentifier" id="loginIdentifierLabel">Student ID or Institutional Email</label>
+                            <div class="input-with-icon">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                                        <circle cx="8" cy="11" r="2" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M5.5 16c.6-1.3 1.4-2 2.5-2s1.9.7 2.5 2M13 10h5M13 14h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <input id="loginIdentifier" name="identifier" type="text" autocomplete="username" placeholder="e.g., 2023-01452 or student@cebueasterncollege.edu.ph" aria-describedby="loginIdentifierError" required>
+                            </div>
+                        </div>
+                        <p class="field-error" id="loginIdentifierError" hidden>This field is required.</p>
+                        <div class="field">
+                            <label for="loginPassword">Password</label>
+                            <div class="password-wrap">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                                        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="loginPasswordError" required>
+                                <button class="show-password" id="showLoginPassword" type="button" aria-label="Show password" aria-pressed="false">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6"/>
+                                        <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="field-error" id="loginPasswordError" hidden>This field is required.</p>
+                        </div>
+                        <div class="form-options">
+                            <label class="remember-device"><input id="rememberDevice" name="remember" type="checkbox"> Remember device</label>
+                            <a class="gold-link" href="mailto:library@cebueasterncollege.edu.ph?subject=CEC%20Library%20Password%20Reset">Forgot Password?</a>
+                        </div>
+                        <p class="status-message" id="loginMessage" role="alert" aria-live="polite"></p>
+                        <button class="primary-button full-width" type="submit">Log In <span aria-hidden="true">→</span></button>
+                    </form>
+
+                    <hr class="login-divider">
+                    <p class="student-account-note" id="studentAccountNote">Need an account? Contact the Library Admin.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen" id="staffScreen" hidden>
+            <div class="screen-heading">
+                <div>
+                    <p class="eyebrow">Staff workspace</p>
+                    <h1 id="staffWelcome">Account management</h1>
+                    <p>Use this demo workspace to issue and manage CEC library accounts.</p>
+                </div>
+            </div>
+            <div class="content-card staff-summary">
+                <div>
+                    <h2 id="staffRoleTitle">Staff access</h2>
+                    <p id="staffPermissionCopy"></p>
+                    <div class="permission-list" id="permissionList"></div>
+                </div>
+                <a class="primary-button" href="{% url 'register_student' %}">Manage Accounts</a>
+            </div>
+        </section>
+
+        <section class="screen" id="accountManagementScreen" hidden>
+            <div class="screen-heading">
+                <div>
+                    <p class="eyebrow">Staff workspace</p>
+                    <h1>Register accounts</h1>
+                    <p>Check the school ID before issuing a temporary password.</p>
+                </div>
+            </div>
+            <div class="content-card management-card">
+                <div class="management-top">
+                    <div>
+                        <h2 id="accountFormTitle">{% if registration_type == 'admin' %}Register Admin Account{% else %}Register Student Account{% endif %}</h2>
+                        <p id="accountFormHelp">Students must change their temporary password at first login.</p>
+                    </div>
+                    <a class="secondary-button" href="{% url 'admin_home' %}">Back to Dashboard</a>
+                </div>
+
+                <nav class="registration-tabs" aria-label="Account registration">
+                    <a class="registration-tab{% if registration_type == 'admin' %} is-active{% endif %}" href="{% url 'register_admin' %}">Admin Account</a>
+                    <a class="registration-tab{% if registration_type != 'admin' %} is-active{% endif %}" href="{% url 'register_student' %}">Switch to Student Registration</a>
+                </nav>
+
+                <form class="account-form" id="accountCreationForm" novalidate>
+                    {% csrf_token %}
+                    <div class="field account-type-field" id="accountTypeField" hidden>
+                        <label for="accountType">Account type</label>
+                        <select id="accountType" name="role">
+                            <option value="student">Student</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="newFullName">Full Name</label>
+                        <input id="newFullName" name="fullName" autocomplete="name" required>
+                    </div>
+                    <div class="field">
+                        <label id="newSchoolIdLabel" for="newSchoolId">School ID Number</label>
+                        <input id="newSchoolId" name="schoolId" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="newEmail">Institutional Email</label>
+                        <input id="newEmail" name="email" type="email" placeholder="name@cebueasterncollege.edu.ph" autocomplete="off" required>
+                    </div>
+                    <div class="student-fields" id="studentFields">
+                        <div class="field">
+                            <label for="newCourse">Course</label>
+                            <input id="newCourse" name="course" required>
+                        </div>
+                        <div class="field">
+                            <label for="newYearLevel">Year Level</label>
+                            <select id="newYearLevel" name="yearLevel" required>
+                                <option value="">Select year level</option>
+                                <option>First Year</option>
+                                <option>Second Year</option>
+                                <option>Third Year</option>
+                                <option>Fourth Year</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field password-field">
+                        <label for="temporaryPassword">Temporary Password</label>
+                        <div class="password-entry">
+                            <input id="temporaryPassword" name="temporaryPassword" type="text" autocomplete="new-password" minlength="8" required>
+                            <button class="secondary-button" id="generatePassword" type="button">Generate</button>
+                        </div>
+                    </div>
+                    <label class="verification-field" id="verificationField" for="schoolIdChecked">
+                        <input id="schoolIdChecked" name="schoolIdChecked" type="checkbox" required>
+                        <span id="schoolIdCheckedLabel">I have checked the student's school ID</span>
+                    </label>
+                    <p class="form-error" id="accountFormError" role="alert" aria-live="polite"></p>
+                    <div class="form-actions">
+                        <button class="primary-button" type="submit">Create Account</button>
+                        <button class="secondary-button" id="cancelAccountForm" type="button">Cancel</button>
+                    </div>
+                </form>
+
+                <div class="success-panel" id="accountSuccess" role="status" aria-live="polite" hidden>
+                    <h3>Account created</h3>
+                    <p id="successAccountType"></p>
+                    <div class="success-credentials">
+                        <p><strong id="successAccountIdLabel">School ID:</strong> <span id="successSchoolId"></span></p>
+                        <p><strong>Temporary password:</strong> <span id="successTemporaryPassword"></span></p>
+                    </div>
+                    <p>Share these credentials with the account holder in person. Students must change the temporary password at first login.</p>
+                    <button class="primary-button" id="createAnother" type="button">Create Another</button>
+                </div>
+
+                <section class="table-section" aria-labelledby="recentAccountsHeading">
+                    <h2 id="recentAccountsHeading">Recently created accounts</h2>
+                    <div class="table-scroll">
+                        <table class="account-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">School ID</th>
+                                    <th scope="col">Account Type</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Created By</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentAccountsBody">
+                                <tr><td class="empty-table" colspan="7">No accounts have been created in this demo session.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="screen" id="firstLoginScreen" hidden>
+            <div class="content-card password-change-card">
+                <p class="eyebrow">First login required</p>
+                <h1>Change your temporary password</h1>
+                <p>Choose a new password before continuing to the library.</p>
+                <form id="firstLoginForm" novalidate>
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="currentTemporaryPassword">Temporary Password</label>
+                        <input id="currentTemporaryPassword" name="currentTemporaryPassword" type="password" autocomplete="current-password" required>
+                    </div>
+                    <div class="field">
+                        <label for="newStudentPassword">New Password</label>
+                        <input id="newStudentPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <div class="field">
+                        <label for="confirmStudentPassword">Confirm New Password</label>
+                        <input id="confirmStudentPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <p class="status-message" id="firstLoginMessage" role="alert" aria-live="polite"></p>
+                    <button class="primary-button full-width" type="submit">Save New Password</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="screen" id="accessDeniedScreen" hidden>
+            <div class="content-card access-card">
+                <p class="eyebrow">Account permissions</p>
+                <h1>Access Denied</h1>
+                <p id="accessDeniedMessage">Only logged-in admins can create accounts. Students must visit an admin and bring their school ID.</p>
+                <button class="primary-button" id="returnFromDenied" type="button">Return to Login</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">© Cebu Eastern College Library. All Rights Reserved. | Leon Kilat St., Cebu City, Philippines</footer>
+
+    {{ initial_account|json_script:"initial-account" }}
+    {{ initial_accounts|json_script:"initial-accounts" }}
+    {{ registration_type|json_script:"registration-type" }}
+    {{ registration_route|json_script:"registration-route" }}
+    <script>
+        (() => {
+            const initialAccount = JSON.parse(document.querySelector("#initial-account").textContent);
+            const initialAccounts = JSON.parse(document.querySelector("#initial-accounts").textContent);
+            const initialRegistrationType = JSON.parse(document.querySelector("#registration-type").textContent);
+            const initialRoute = JSON.parse(document.querySelector("#registration-route").textContent);
+            const demoAccounts = [
+                {
+                    id: "sample-kyle",
+                    name: "Kyle S.",
+                    schoolId: "2022-0481",
+                    email: "",
+                    role: "student",
+                    active: true,
+                },
+                {
+                    id: "sample-admin",
+                    name: "Library Admin",
+                    schoolId: "EMP-2024-0082",
+                    email: "",
+                    role: "admin",
+                    active: true,
+                }
+            ];
+            const createdAccounts = initialAccounts;
+            const screens = [...document.querySelectorAll(".screen")];
+            const loginForm = document.querySelector("#loginForm");
+            const loginIdentifier = document.querySelector("#loginIdentifier");
+            const loginIdentifierLabel = document.querySelector("#loginIdentifierLabel");
+            const loginTitle = document.querySelector("#loginTitle");
+            const loginPassword = document.querySelector("#loginPassword");
+            const loginIdentifierError = document.querySelector("#loginIdentifierError");
+            const loginPasswordError = document.querySelector("#loginPasswordError");
+            const loginMessage = document.querySelector("#loginMessage");
+            const roleTabs = [...document.querySelectorAll("[data-login-role]")];
+            const loginRole = document.querySelector("#loginRole");
+            const headerIdentity = document.querySelector("#headerIdentity");
+            const portalLogoutForm = document.querySelector("#portalLogoutForm");
+            const accountTypeField = document.querySelector("#accountTypeField");
+            const accountType = document.querySelector("#accountType");
+            const rememberDevice = document.querySelector("#rememberDevice");
+            const menuButton = document.querySelector("#mobileMenuToggle");
+            const headerNavigation = document.querySelector("#portalNavigation");
+            const studentFields = document.querySelector("#studentFields");
+            const courseField = document.querySelector("#newCourse");
+            const yearLevelField = document.querySelector("#newYearLevel");
+            const schoolIdCheckedLabel = document.querySelector("#schoolIdCheckedLabel");
+            const accountCreationForm = document.querySelector("#accountCreationForm");
+            const accountFormError = document.querySelector("#accountFormError");
+            const accountSuccess = document.querySelector("#accountSuccess");
+            let currentUser = initialAccount;
+            let selectedRole = "student";
+            const adminDashboardUrl = "{% url 'admin_home' %}";
+            const changePasswordUrl = "{% url 'change_library_password' %}";
+
+            const showScreen = (screenId) => {
+                screens.forEach((screen) => {
+                    screen.hidden = screen.id !== screenId;
+                });
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            };
+
+            const navigate = (route) => {
+                const nextHash = `#${route}`;
+                if (window.location.hash === nextHash) {
+                    renderRoute();
+                } else {
+                    window.location.hash = route;
+                }
+            };
+
+            const canManageAccounts = () => {
+                return Boolean(currentUser && currentUser.role === "admin");
+            };
+
+            const showAccessDenied = (message) => {
+                document.querySelector("#accessDeniedMessage").textContent = message;
+                showScreen("accessDeniedScreen");
+            };
+
+            const renderRoute = () => {
+                const route = window.location.hash.slice(1);
+
+                if (route === "account-management") {
+                    if (!canManageAccounts()) {
+                        showAccessDenied("Only an admin can create library accounts.");
+                        return;
+                    }
+                    showAccountManagement();
+                    return;
+                }
+
+                if ((route === "dashboard" || !route) && currentUser && currentUser.role === "admin") {
+                    window.location.replace(adminDashboardUrl);
+                    return;
+                }
+
+                if (route === "change-password" && currentUser && currentUser.role === "student" && currentUser.mustChangePassword) {
+                    showScreen("firstLoginScreen");
+                    return;
+                }
+
+                if (currentUser && currentUser.role === "student" && !currentUser.mustChangePassword) {
+                    window.location.replace("{% url 'home' %}");
+                    return;
+                }
+
+                if (route && route !== "login" && currentUser && currentUser.role === "student") {
+                    showAccessDenied("Student accounts cannot open account management.");
+                    return;
+                }
+
+                showScreen("loginScreen");
+            };
+
+            const showStaffWorkspace = () => {
+                if (!canManageAccounts()) {
+                    showAccessDenied("Only an admin can manage accounts.");
+                    return;
+                }
+                document.querySelector("#staffWelcome").textContent = `Welcome, ${currentUser.name}`;
+                document.querySelector("#staffRoleTitle").textContent = "Admin access";
+                document.querySelector("#staffPermissionCopy").textContent = "You can create student and admin accounts, and deactivate accounts.";
+                const permissionList = document.querySelector("#permissionList");
+                permissionList.replaceChildren();
+                ["Create student accounts", "Create admin accounts", "Deactivate accounts"].forEach((permission) => {
+                    const chip = document.createElement("span");
+                    chip.className = "permission-chip";
+                    chip.textContent = permission;
+                    permissionList.append(chip);
+                });
+                showScreen("staffScreen");
+            };
+
+            const setAccountType = () => {
+                const targetRole = accountType.value;
+                const isStudent = targetRole === "student";
+                studentFields.hidden = !isStudent;
+                courseField.required = isStudent;
+                yearLevelField.required = isStudent;
+                schoolIdCheckedLabel.textContent = isStudent
+                    ? "I have checked the student's school ID"
+                    : "I have checked the admin's institutional ID";
+                document.querySelector("#newSchoolIdLabel").textContent = isStudent
+                    ? "School ID Number"
+                    : "Employee ID Number";
+                document.querySelector("#successAccountIdLabel").textContent = isStudent
+                    ? "School ID:"
+                    : "Employee ID:";
+                document.querySelector("#accountFormTitle").textContent = isStudent
+                    ? "Register Student Account"
+                    : "Register Admin Account";
+                document.querySelector("#accountFormHelp").textContent = isStudent
+                    ? "Students must change their temporary password at first login."
+                    : "Give the admin their account credentials securely.";
+            };
+
+            const renderAccountsTable = () => {
+                const body = document.querySelector("#recentAccountsBody");
+                body.replaceChildren();
+                const visibleAccounts = createdAccounts.filter((account) => (
+                    currentUser.role === "admin" || account.createdById === currentUser.id
+                ));
+
+                if (visibleAccounts.length === 0) {
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+                    cell.colSpan = 7;
+                    cell.className = "empty-table";
+                    cell.textContent = "No accounts have been created in this demo session.";
+                    row.append(cell);
+                    body.append(row);
+                    return;
+                }
+
+                visibleAccounts.forEach((account) => {
+                    const row = document.createElement("tr");
+                    [
+                        account.name,
+                        account.schoolId,
+                        account.role === "student" ? "Student" : "Admin",
+                        account.createdDate,
+                        account.createdBy
+                    ].forEach((value) => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.append(cell);
+                    });
+
+                    const statusCell = document.createElement("td");
+                    const status = document.createElement("span");
+                    status.className = account.active ? "account-status" : "account-status inactive";
+                    status.textContent = account.active ? "Active" : "Deactivated";
+                    statusCell.append(status);
+                    row.append(statusCell);
+
+                    const actionCell = document.createElement("td");
+                    if (currentUser.role === "admin" && account.active) {
+                        const deactivateButton = document.createElement("button");
+                        deactivateButton.type = "button";
+                        deactivateButton.className = "danger-button";
+                        deactivateButton.textContent = "Deactivate";
+                        deactivateButton.dataset.deactivate = account.id;
+                        actionCell.append(deactivateButton);
+                    } else {
+                        actionCell.textContent = "—";
+                    }
+                    row.append(actionCell);
+                    body.append(row);
+                });
+            };
+
+            const showAccountManagement = () => {
+                if (!canManageAccounts()) {
+                    showAccessDenied("Only an admin can create accounts.");
+                    return;
+                }
+                accountTypeField.hidden = false;
+                if (initialRegistrationType === "admin") accountType.value = "admin";
+                setAccountType();
+                renderAccountsTable();
+                showScreen("accountManagementScreen");
+            };
+
+            const setLoggedIn = (user) => {
+                currentUser = user;
+                const roleLabel = user.role === "admin" ? "Admin" : "Student";
+                headerIdentity.textContent = `${user.name} · ${roleLabel}`;
+                headerIdentity.hidden = false;
+                portalLogoutForm.hidden = false;
+            };
+
+            roleTabs.forEach((tab) => {
+                tab.addEventListener("click", () => {
+                    selectedRole = tab.dataset.loginRole;
+                    loginRole.value = selectedRole;
+                    roleTabs.forEach((item) => {
+                        item.setAttribute("aria-pressed", String(item === tab));
+                    });
+                    loginIdentifierLabel.textContent = selectedRole === "admin"
+                        ? "Admin ID or Institutional Email"
+                        : "Student ID or Institutional Email";
+                    loginIdentifier.placeholder = selectedRole === "admin"
+                        ? "e.g., EMP-2024-0082 or admin@cebueasterncollege.edu.ph"
+                        : "e.g., 2023-01452 or student@cebueasterncollege.edu.ph";
+                    loginTitle.textContent = selectedRole === "admin" ? "ADMIN LOGIN" : "STUDENT LOGIN";
+                    loginMessage.textContent = "";
+                    loginIdentifierError.hidden = true;
+                    loginPasswordError.hidden = true;
+                });
+            });
+
+            menuButton.addEventListener("click", () => {
+                const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+                headerNavigation.classList.toggle("is-open", !isOpen);
+                menuButton.setAttribute("aria-expanded", String(!isOpen));
+                menuButton.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
+            });
+
+            headerNavigation.querySelectorAll("a").forEach((link) => {
+                link.addEventListener("click", () => {
+                    headerNavigation.classList.remove("is-open");
+                    menuButton.setAttribute("aria-expanded", "false");
+                    menuButton.setAttribute("aria-label", "Open navigation menu");
+                });
+            });
+
+            document.querySelector("#showLoginPassword").addEventListener("click", (event) => {
+                const button = event.currentTarget;
+                const showPassword = loginPassword.type === "password";
+                loginPassword.type = showPassword ? "text" : "password";
+                button.setAttribute("aria-pressed", String(showPassword));
+                button.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+            });
+
+            loginForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const identifier = loginIdentifier.value.trim().toLocaleLowerCase();
+                const missingIdentifier = identifier === "";
+                const missingPassword = loginPassword.value === "";
+                loginIdentifierError.hidden = !missingIdentifier;
+                loginPasswordError.hidden = !missingPassword;
+                loginIdentifier.setAttribute("aria-invalid", String(missingIdentifier));
+                loginPassword.setAttribute("aria-invalid", String(missingPassword));
+                loginMessage.textContent = "";
+                if (missingIdentifier || missingPassword) {
+                    (missingIdentifier ? loginIdentifier : loginPassword).focus();
+                    return;
+                }
+
+                const formData = new FormData(loginForm);
+                formData.set("identifier", identifier);
+                formData.set("role", selectedRole);
+                formData.set("remember", rememberDevice.checked ? "on" : "");
+                try {
+                    const response = await fetch(loginForm.action, {
+                        method: "POST",
+                        body: formData,
+                        headers: { "X-Requested-With": "XMLHttpRequest" }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        loginMessage.textContent = result.message || "Incorrect ID or password.";
+                        return;
+                    }
+                    window.location.assign(result.redirect_url);
+                } catch {
+                    loginMessage.textContent = "Unable to sign in right now. Please try again.";
+                }
+            });
+
+            [loginIdentifier, loginPassword].forEach((input) => {
+                input.addEventListener("input", () => {
+                    if (input === loginIdentifier && input.value.trim()) {
+                        loginIdentifierError.hidden = true;
+                        loginIdentifier.setAttribute("aria-invalid", "false");
+                    }
+                    if (input === loginPassword && input.value) {
+                        loginPasswordError.hidden = true;
+                        loginPassword.setAttribute("aria-invalid", "false");
+                    }
+                    loginMessage.textContent = "";
+                });
+            });
+
+            document.querySelector("#cancelAccountForm").addEventListener("click", () => {
+                window.location.assign(adminDashboardUrl);
+            });
+            accountType.addEventListener("change", setAccountType);
+
+            document.querySelector("#generatePassword").addEventListener("click", () => {
+                const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+                const randomBytes = new Uint8Array(16);
+                crypto.getRandomValues(randomBytes);
+                const password = Array.from(randomBytes, (byte) => alphabet[byte % alphabet.length]).join("");
+                document.querySelector("#temporaryPassword").value = password;
+                accountFormError.textContent = "";
+            });
+
+            accountCreationForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!canManageAccounts()) {
+                    showAccessDenied("Only an admin can create accounts.");
+                    return;
+                }
+
+                const targetRole = accountType.value;
+                const fullName = document.querySelector("#newFullName").value.trim();
+                const schoolId = document.querySelector("#newSchoolId").value.trim();
+                const email = document.querySelector("#newEmail").value.trim().toLocaleLowerCase();
+                const course = courseField.value.trim();
+                const yearLevel = yearLevelField.value;
+                const temporaryPassword = document.querySelector("#temporaryPassword").value;
+                const schoolIdChecked = document.querySelector("#schoolIdChecked").checked;
+                const isStudent = targetRole === "student";
+
+                if (
+                    !fullName ||
+                    !schoolId ||
+                    !email ||
+                    !temporaryPassword ||
+                    !schoolIdChecked ||
+                    (isStudent && (!course || !yearLevel))
+                ) {
+                    accountFormError.textContent = "Complete every required field and confirm the school ID.";
+                    return;
+                }
+                if (!accountCreationForm.checkValidity()) {
+                    accountCreationForm.reportValidity();
+                    return;
+                }
+
+                const institutionalEmail = /^[^\s@]+@cebueasterncollege\.edu\.ph$/i.test(email);
+                const duplicate = demoAccounts.some((account) => (
+                    account.schoolId.toLocaleLowerCase() === schoolId.toLocaleLowerCase() ||
+                    account.email.toLocaleLowerCase() === email
+                ));
+
+                if (!institutionalEmail) {
+                    accountFormError.textContent = "Use an email ending in @cebueasterncollege.edu.ph.";
+                    return;
+                }
+                if (duplicate) {
+                    accountFormError.textContent = "That school ID or email is already in use.";
+                    return;
+                }
+                if (temporaryPassword.length < 8) {
+                    accountFormError.textContent = "The temporary password must be at least 8 characters.";
+                    return;
+                }
+
+                try {
+                    const response = await fetch("{% url 'create_library_account' %}", {
+                        method: "POST",
+                        body: new FormData(accountCreationForm),
+                        headers: { "X-Requested-With": "XMLHttpRequest" }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        accountFormError.textContent = result.message || "Unable to create this account.";
+                        return;
+                    }
+
+                    createdAccounts.unshift(result.account);
+                    demoAccounts.push({
+                        id: result.account.id,
+                        name: result.account.name,
+                        schoolId: result.account.schoolId,
+                        email,
+                        role: targetRole,
+                        active: true
+                    });
+                    document.querySelector("#successAccountType").textContent = `${targetRole === "student" ? "Student" : "Admin"} account registered for ${fullName}.`;
+                    document.querySelector("#successSchoolId").textContent = schoolId;
+                    document.querySelector("#successTemporaryPassword").textContent = result.temporaryPassword;
+                    accountCreationForm.hidden = true;
+                    accountSuccess.hidden = false;
+                    accountFormError.textContent = "";
+                    renderAccountsTable();
+                } catch {
+                    accountFormError.textContent = "Unable to create this account right now. Please try again.";
+                }
+            });
+
+            document.querySelector("#createAnother").addEventListener("click", () => {
+                const selectedAccountType = accountType.value;
+                accountCreationForm.reset();
+                accountType.value = selectedAccountType;
+                accountCreationForm.hidden = false;
+                accountSuccess.hidden = true;
+                accountFormError.textContent = "";
+                setAccountType();
+                document.querySelector("#newFullName").focus();
+            });
+
+            document.querySelector("#recentAccountsBody").addEventListener("click", async (event) => {
+                const button = event.target.closest("[data-deactivate]");
+                if (!button) return;
+                if (!currentUser || currentUser.role !== "admin") {
+                    showAccessDenied("Only an admin can deactivate accounts.");
+                    return;
+                }
+
+                const account = createdAccounts.find((item) => String(item.id) === button.dataset.deactivate);
+                if (!account) return;
+                const csrfToken = accountCreationForm.querySelector("[name=csrfmiddlewaretoken]").value;
+                const deactivateUrl = "{% url 'deactivate_library_account' 0 %}".replace(
+                    "/0/deactivate/",
+                    `/${account.id}/deactivate/`
+                );
+                try {
+                    const response = await fetch(deactivateUrl, {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": csrfToken,
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        accountFormError.textContent = result.message || "Unable to deactivate this account.";
+                        return;
+                    }
+                    account.active = false;
+                    renderAccountsTable();
+                } catch {
+                    accountFormError.textContent = "Unable to deactivate this account right now. Please try again.";
+                }
+            });
+
+            document.querySelector("#firstLoginForm").addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const currentPassword = document.querySelector("#currentTemporaryPassword").value;
+                const newPassword = document.querySelector("#newStudentPassword").value;
+                const confirmPassword = document.querySelector("#confirmStudentPassword").value;
+                const message = document.querySelector("#firstLoginMessage");
+                message.textContent = "";
+
+                if (!currentUser || currentUser.role !== "student" || !currentUser.mustChangePassword) {
+                    showAccessDenied("This password change is only available to students with a temporary password.");
+                    return;
+                }
+                if (!currentPassword) {
+                    message.textContent = "This field is required.";
+                    return;
+                }
+                if (newPassword.length < 8) {
+                    message.textContent = "Choose a password with at least 8 characters.";
+                    return;
+                }
+                if (newPassword !== confirmPassword) {
+                    message.textContent = "The new passwords do not match.";
+                    return;
+                }
+
+                const formData = new FormData(event.currentTarget);
+                try {
+                    const response = await fetch(changePasswordUrl, {
+                        method: "POST",
+                        body: formData,
+                        headers: { "X-Requested-With": "XMLHttpRequest" }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        message.textContent = result.message || "Unable to change the password.";
+                        return;
+                    }
+                    window.location.assign(result.redirect_url);
+                } catch {
+                    message.textContent = "Unable to change the password right now. Please try again.";
+                }
+            });
+
+            document.querySelector("#returnFromDenied").addEventListener("click", () => {
+                window.location.assign(currentUser?.role === "admin" ? adminDashboardUrl : "{% url 'login' %}");
+            });
+
+            if (initialAccount) {
+                setLoggedIn(initialAccount);
+                accountType.value = initialRegistrationType;
+                if (initialRoute && !window.location.hash) {
+                    window.history.replaceState(null, "", `${window.location.pathname}#${initialRoute}`);
+                }
+            }
+            window.addEventListener("hashchange", renderRoute);
+            renderRoute();
+        })();
+    </script>
+</body>
+</html>

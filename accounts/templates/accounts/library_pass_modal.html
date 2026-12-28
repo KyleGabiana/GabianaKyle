@@ -1,0 +1,196 @@
+{% load static %}
+
+
+<div class="library-pass-backdrop" id="libraryPassModal" hidden>
+    <section class="library-pass-dialog" role="dialog" aria-modal="true" aria-labelledby="libraryPassModalTitle">
+        <div class="library-pass-dialog-head">
+            <h2 id="libraryPassModalTitle">Digital Library Pass</h2>
+            <button class="library-pass-close" type="button" data-close-library-pass aria-label="Close library pass">×</button>
+        </div>
+        <div class="library-pass-content">
+            <article class="library-pass-card" id="libraryPassCard">
+                <div class="library-pass-brand">
+                    <img class="library-pass-logo cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+                    <span class="library-pass-brand-copy">
+                        <strong>CEBU EASTERN COLLEGE</strong>
+                        <span>LIBRARY PASS</span>
+                    </span>
+                </div>
+                <span class="library-pass-photo" aria-label="Blank student photo placeholder"></span>
+                <h3 class="library-pass-name">{{ library_pass.name }}</h3>
+                <p class="library-pass-id">Student ID: {{ library_pass.student_id }}</p>
+                <p class="library-pass-program">{{ library_pass.course }} • {{ library_pass.year_level }}</p>
+                {% if library_pass.expired %}
+                    <span class="library-pass-status is-expired">Expired</span>
+                {% else %}
+                    <span class="library-pass-status">Active</span>
+                {% endif %}
+                <div class="library-pass-meta">
+                    <div><span>Member Since</span><strong>{{ library_pass.member_since }}</strong></div>
+                    <div><span>Valid Until</span><strong>{{ library_pass.valid_until }}</strong></div>
+                </div>
+                <span class="library-pass-qr" aria-label="Blank QR code placeholder"></span>
+                {% if library_pass.expired %}
+                    <p class="library-pass-note is-expired">Please visit the Library Desk.</p>
+                {% else %}
+                    <p class="library-pass-note">Present this pass at the Library Desk.</p>
+                {% endif %}
+            </article>
+            <div class="library-pass-actions">
+                <button class="library-pass-download" id="downloadLibraryPass" type="button">Download Pass</button>
+                <button id="fullScreenLibraryPass" type="button">Full Screen</button>
+                <button type="button" data-close-library-pass>Close</button>
+            </div>
+            <p class="library-pass-feedback" id="libraryPassFeedback" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+</div>
+{{ library_pass|json_script:"library-pass-data" }}
+<script>
+    (() => {
+        const pass = JSON.parse(document.querySelector("#library-pass-data").textContent);
+        const modal = document.querySelector("#libraryPassModal");
+        const passCard = document.querySelector("#libraryPassCard");
+        const feedback = document.querySelector("#libraryPassFeedback");
+        const openButtons = [...document.querySelectorAll("[data-open-library-pass]")];
+        let activeTrigger = null;
+        let wasFullscreen = false;
+
+        const closePass = () => {
+            if (document.fullscreenElement === passCard) document.exitFullscreen();
+            modal.hidden = true;
+            feedback.textContent = "";
+            if (activeTrigger) activeTrigger.focus();
+        };
+        const openPass = (event) => {
+            activeTrigger = event.currentTarget;
+            feedback.textContent = "";
+            modal.hidden = false;
+            modal.querySelector("[data-close-library-pass]").focus();
+        };
+        const roundRect = (context, x, y, width, height, radius) => {
+            context.beginPath();
+            context.moveTo(x + radius, y);
+            context.lineTo(x + width - radius, y);
+            context.quadraticCurveTo(x + width, y, x + width, y + radius);
+            context.lineTo(x + width, y + height - radius);
+            context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            context.lineTo(x + radius, y + height);
+            context.quadraticCurveTo(x, y + height, x, y + height - radius);
+            context.lineTo(x, y + radius);
+            context.quadraticCurveTo(x, y, x + radius, y);
+            context.closePath();
+        };
+        const drawPassImage = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 900;
+            canvas.height = 1260;
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("The pass image could not be created.");
+
+            roundRect(context, 18, 18, 864, 1224, 34);
+            context.fillStyle = "#142653";
+            context.fill();
+            context.strokeStyle = "#f2b821";
+            context.lineWidth = 4;
+            context.stroke();
+
+            context.strokeStyle = "#cbd2df";
+            context.lineWidth = 2;
+            roundRect(context, 75, 70, 82, 82, 10);
+            context.stroke();
+            context.textAlign = "left";
+            context.fillStyle = "#f2b821";
+            context.font = "700 29px Inter, Segoe UI, Arial";
+            context.fillText("CEBU EASTERN COLLEGE", 185, 105);
+            context.fillStyle = "#ffffff";
+            context.font = "600 25px Inter, Segoe UI, Arial";
+            context.fillText("LIBRARY PASS", 185, 143);
+
+            context.beginPath();
+            context.arc(450, 285, 91, 0, Math.PI * 2);
+            context.strokeStyle = "#cbd2df";
+            context.lineWidth = 3;
+            context.stroke();
+            context.textAlign = "center";
+            context.fillStyle = "#f2b821";
+            context.font = "700 36px Inter, Segoe UI, Arial";
+            context.fillText(pass.name, 450, 430);
+            context.fillStyle = "#ffffff";
+            context.font = "700 25px Inter, Segoe UI, Arial";
+            context.fillText(`Student ID: ${pass.student_id}`, 450, 474);
+            context.fillStyle = "#d7deed";
+            context.font = "500 22px Inter, Segoe UI, Arial";
+            context.fillText(`${pass.course} • ${pass.year_level}`, 450, 516);
+
+            roundRect(context, 347, 544, 206, 48, 24);
+            context.fillStyle = pass.expired ? "#7d2838" : "#1e6446";
+            context.fill();
+            context.fillStyle = pass.expired ? "#ff9aa2" : "#93ebb0";
+            context.font = "700 20px Inter, Segoe UI, Arial";
+            context.fillText(pass.expired ? "EXPIRED" : "ACTIVE", 450, 575);
+
+            context.textAlign = "left";
+            context.fillStyle = "#aebbd6";
+            context.font = "500 18px Inter, Segoe UI, Arial";
+            context.fillText("MEMBER SINCE", 105, 682);
+            context.fillText("VALID UNTIL", 500, 682);
+            context.fillStyle = "#ffffff";
+            context.font = "700 23px Inter, Segoe UI, Arial";
+            context.fillText(pass.member_since, 105, 716);
+            context.fillText(pass.valid_until, 500, 716);
+
+            context.strokeStyle = "#cbd2df";
+            context.lineWidth = 3;
+            roundRect(context, 322, 770, 256, 256, 8);
+            context.stroke();
+            context.fillStyle = pass.expired ? "#ff9aa2" : "#d7deed";
+            context.textAlign = "center";
+            context.font = "500 19px Inter, Segoe UI, Arial";
+            context.fillText(
+                pass.expired ? "Please visit the Library Desk." : "Present this pass at the Library Desk.",
+                450,
+                1110
+            );
+
+            const downloadLink = document.createElement("a");
+            downloadLink.href = canvas.toDataURL("image/png");
+            downloadLink.download = `cec-library-pass-${pass.student_id}.png`;
+            document.body.append(downloadLink);
+            downloadLink.click();
+            downloadLink.remove();
+            feedback.textContent = "Pass downloaded as a PNG image.";
+        };
+
+        openButtons.forEach((button) => button.addEventListener("click", openPass));
+        document.querySelectorAll("[data-close-library-pass]").forEach((button) => {
+            button.addEventListener("click", closePass);
+        });
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) closePass();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !modal.hidden) closePass();
+        });
+        document.addEventListener("fullscreenchange", () => {
+            if (document.fullscreenElement === passCard) {
+                wasFullscreen = true;
+            } else if (wasFullscreen) {
+                wasFullscreen = false;
+                if (!modal.hidden) closePass();
+            }
+        });
+        document.querySelector("#downloadLibraryPass").addEventListener("click", drawPassImage);
+        document.querySelector("#fullScreenLibraryPass").addEventListener("click", async () => {
+            if (!passCard.requestFullscreen) {
+                feedback.textContent = "Full Screen is not supported in this browser.";
+                return;
+            }
+            try {
+                await passCard.requestFullscreen();
+            } catch (error) {
+                feedback.textContent = "The pass could not enter Full Screen.";
+            }
+        });
+    })();
+</script>

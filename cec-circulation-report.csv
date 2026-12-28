@@ -1,0 +1,5 @@
+"Transaction","Borrower","Borrower ID","Item","ISBN","Status","Date"
+"Book Return","Mark Joshua Santos","2022-0145","Philippine History & Culture","CEC-DEMO-ISBN-001","Returned","Today, 02:45 PM"
+"Book Checkout","Sofia Marie Lim","2023-0892","Introduction to Python Programming","CEC-DEMO-ISBN-002","Checked Out","Today, 01:15 PM"
+"Book Checkout","David Reyes","2021-0561","Fundamentals of Engineering","CEC-DEMO-ISBN-003","Checked Out","Today, 11:30 AM"
+"Overdue Return","Angela Cruz","2022-0312","World Literature & Composition","CEC-DEMO-ISBN-004","Overdue","Yesterday, 04:00 PM"

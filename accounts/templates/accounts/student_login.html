@@ -1,0 +1,304 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F1F4D">
+    <title>Student Login | CEC Library</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/library-portal.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/student.css' %}">
+</head>
+<body class="student-login-page">
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="Cebu Eastern College Library home">
+            <img class="logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+            <span class="brand-copy">
+                <strong>CEBU EASTERN COLLEGE</strong>
+                <span>LIBRARY</span>
+            </span>
+        </a>
+
+        <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
+            <a href="/#catalog">Catalog</a>
+            <a href="/#featured">E-Resources</a>
+            <a href="/#services">Research Guides</a>
+            <a href="mailto:library@cebueasterncollege.edu.ph">Help</a>
+        </nav>
+
+        <div class="header-actions">
+            <span class="header-divider" aria-hidden="true"></span>
+            <a class="back-home" href="/">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m14.5 5-7 7 7 7M8 12h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Back to Home
+            </a>
+        </div>
+
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="primaryNav" aria-expanded="false">
+            <span class="menu-lines" aria-hidden="true"></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="portal-layout">
+            <section class="portal-info" aria-labelledby="portalTitle">
+                <h1 id="portalTitle"><span>Cebu Eastern College Library</span><strong>Student Portal</strong></h1>
+                <p class="portal-subtitle">Use the portal to find books and other resources for research and learning.</p>
+                <div class="library-placeholder" role="img" aria-label="Blank library photo placeholder"></div>
+                <section class="helper" aria-labelledby="helperTitle">
+                    <h2 id="helperTitle">Quick tips</h2>
+                    <ul class="helper-list">
+                        <li><span class="helper-check" aria-hidden="true">✓</span><span>Access 50,000+ e-books and journals</span></li>
+                        <li><span class="helper-check" aria-hidden="true">✓</span><span>Check your borrowed items and due dates</span></li>
+                        <li><span class="helper-check" aria-hidden="true">✓</span><span>Reserve study rooms and workstations</span></li>
+                    </ul>
+                </section>
+            </section>
+
+            <section class="login-card" aria-labelledby="loginTitle">
+                <img class="card-logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+                <h2 id="loginTitle">Student Login</h2>
+                <p class="card-subtitle">Access your CEC Library account</p>
+
+                <form class="login-fields" id="studentLoginForm" method="post" action="{% url 'login_authenticate' %}" aria-labelledby="loginTitle" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="role" value="student">
+                    <div class="field">
+                        <label for="studentId">Student ID or institutional email</label>
+                        <div class="input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.6"/>
+                                <path d="M5.7 19c.6-3.1 2.7-4.8 6.3-4.8s5.7 1.7 6.3 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                            <input id="studentId" name="identifier" type="text" placeholder="e.g., 2023-01452 or student@cebueasterncollege.edu.ph" autocomplete="username" aria-describedby="studentIdError">
+                        </div>
+                        <p class="field-error" id="studentIdError" hidden>This field is required.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="studentPassword">Password</label>
+                        <div class="input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="8.1" cy="15.8" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+                                <path d="m10.5 13.4 7.8-7.8 2.2 2.2-1.7 1.7 1.4 1.4-2 2-1.4-1.4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <input id="studentPassword" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="passwordError">
+                            <button class="eye-button" id="togglePassword" type="button" aria-label="Show password" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M2.8 12s3.1-5.3 9.2-5.3 9.2 5.3 9.2 5.3-3.1 5.3-9.2 5.3S2.8 12 2.8 12Z" stroke="currentColor" stroke-width="1.6"/>
+                                    <circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.6"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="field-error" id="passwordError" hidden>This field is required.</p>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember"><input id="rememberMe" name="remember" type="checkbox"> Remember device</label>
+                        <a class="gold-link" href="mailto:library@cebueasterncollege.edu.ph?subject=Password%20assistance">Forgot Password?</a>
+                    </div>
+
+                    <button class="sign-in-button" id="signInButton" type="submit">
+                        Sign In
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </form>
+                <p class="demo-message" id="demoMessage" role="status" aria-live="polite"></p>
+
+                <form class="login-fields first-login-form" id="firstLoginForm" method="post" action="{% url 'change_library_password' %}" aria-labelledby="firstLoginTitle" hidden novalidate>
+                    {% csrf_token %}
+                    <h3 class="first-login-title" id="firstLoginTitle">Set a new password</h3>
+                    <p class="first-login-description">Your temporary password must be replaced before you continue.</p>
+                    <div class="field">
+                        <label for="newStudentPassword">New password</label>
+                        <div class="input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="8.1" cy="15.8" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+                                <path d="m10.5 13.4 7.8-7.8 2.2 2.2-1.7 1.7 1.4 1.4-2 2-1.4-1.4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <input id="newStudentPassword" name="newPassword" type="password" autocomplete="new-password" aria-describedby="newPasswordError">
+                        </div>
+                        <p class="field-error" id="newPasswordError" hidden>This field is required.</p>
+                    </div>
+                    <div class="field">
+                        <label for="confirmStudentPassword">Confirm new password</label>
+                        <div class="input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="8.1" cy="15.8" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+                                <path d="m10.5 13.4 7.8-7.8 2.2 2.2-1.7 1.7 1.4 1.4-2 2-1.4-1.4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <input id="confirmStudentPassword" name="confirmPassword" type="password" autocomplete="new-password" aria-describedby="confirmPasswordError">
+                        </div>
+                        <p class="field-error" id="confirmPasswordError" hidden>This field is required.</p>
+                    </div>
+                    <button class="sign-in-button" type="submit">Save Password</button>
+                    <p class="demo-message" id="firstLoginMessage" role="status" aria-live="polite"></p>
+                </form>
+
+                <p class="contact-line">Need an account? <a class="gold-link" href="mailto:library@cebueasterncollege.edu.ph?subject=Library%20account">Contact the Library Desk</a></p>
+
+                <p class="assistance">Need help? Email <a href="mailto:library@cebueasterncollege.edu.ph">library@cebueasterncollege.edu.ph</a></p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">© Cebu Eastern College Library. All Rights Reserved. | Leon Kilat St., Cebu City, Philippines</footer>
+
+    <script>
+        (() => {
+            const nav = document.querySelector("#primaryNav");
+            const menuButton = document.querySelector(".menu-toggle");
+            const loginForm = document.querySelector("#studentLoginForm");
+            const firstLoginForm = document.querySelector("#firstLoginForm");
+            const studentId = document.querySelector("#studentId");
+            const password = document.querySelector("#studentPassword");
+            const studentIdError = document.querySelector("#studentIdError");
+            const passwordError = document.querySelector("#passwordError");
+            const demoMessage = document.querySelector("#demoMessage");
+            const passwordToggle = document.querySelector("#togglePassword");
+            const newPassword = document.querySelector("#newStudentPassword");
+            const confirmPassword = document.querySelector("#confirmStudentPassword");
+            const newPasswordError = document.querySelector("#newPasswordError");
+            const confirmPasswordError = document.querySelector("#confirmPasswordError");
+            const firstLoginMessage = document.querySelector("#firstLoginMessage");
+            const rememberMe = document.querySelector("#rememberMe");
+            const closeMenu = () => {
+                nav.classList.remove("is-open");
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open menu");
+            };
+
+            menuButton.addEventListener("click", () => {
+                const open = menuButton.getAttribute("aria-expanded") === "true";
+                nav.classList.toggle("is-open", !open);
+                menuButton.setAttribute("aria-expanded", String(!open));
+                menuButton.setAttribute("aria-label", open ? "Open menu" : "Close menu");
+            });
+            nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+
+            passwordToggle.addEventListener("click", () => {
+                const showPassword = password.type === "password";
+                password.type = showPassword ? "text" : "password";
+                passwordToggle.setAttribute("aria-pressed", String(showPassword));
+                passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+            });
+
+            loginForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const identifier = studentId.value.trim().toLocaleLowerCase();
+                const missingId = identifier === "";
+                const missingPassword = password.value === "";
+                studentIdError.hidden = !missingId;
+                passwordError.hidden = !missingPassword;
+                studentId.setAttribute("aria-invalid", String(missingId));
+                password.setAttribute("aria-invalid", String(missingPassword));
+                demoMessage.textContent = "";
+
+                if (missingId || missingPassword) {
+                    (missingId ? studentId : password).focus();
+                    return;
+                }
+
+                const formData = new FormData(loginForm);
+                formData.set("identifier", identifier);
+                formData.set("remember", rememberMe.checked ? "on" : "");
+                try {
+                    const response = await fetch(loginForm.action, {
+                        method: "POST",
+                        body: formData,
+                        headers: { "X-Requested-With": "XMLHttpRequest" }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        demoMessage.textContent = result.message || "Incorrect ID or password.";
+                        password.setAttribute("aria-invalid", "true");
+                        return;
+                    }
+                    if (result.must_change_password) {
+                        loginForm.hidden = true;
+                        demoMessage.hidden = true;
+                        firstLoginForm.hidden = false;
+                        newPassword.focus();
+                    } else {
+                        window.location.assign(result.redirect_url);
+                    }
+                } catch {
+                    demoMessage.textContent = "Unable to sign in right now. Please try again.";
+                }
+            });
+
+            [studentId, password].forEach((input) => {
+                input.addEventListener("input", () => {
+                    demoMessage.textContent = "";
+                    if (input === studentId && studentId.value.trim()) {
+                        studentIdError.hidden = true;
+                        studentId.setAttribute("aria-invalid", "false");
+                    }
+                    if (input === password && password.value) {
+                        passwordError.hidden = true;
+                        password.setAttribute("aria-invalid", "false");
+                    }
+                });
+            });
+
+            firstLoginForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                newPasswordError.textContent = "This field is required.";
+                confirmPasswordError.textContent = "This field is required.";
+                const missingNewPassword = newPassword.value === "";
+                const missingConfirmation = confirmPassword.value === "";
+                newPasswordError.hidden = !missingNewPassword;
+                confirmPasswordError.hidden = !missingConfirmation;
+                firstLoginMessage.textContent = "";
+
+                if (missingNewPassword || missingConfirmation) {
+                    (missingNewPassword ? newPassword : confirmPassword).focus();
+                    return;
+                }
+                if (newPassword.value.length < 8) {
+                    newPasswordError.textContent = "Password must be at least 8 characters.";
+                    newPasswordError.hidden = false;
+                    newPassword.focus();
+                    return;
+                }
+                if (newPassword.value !== confirmPassword.value) {
+                    confirmPasswordError.textContent = "Passwords do not match.";
+                    confirmPasswordError.hidden = false;
+                    confirmPassword.focus();
+                    return;
+                }
+
+                try {
+                    const response = await fetch(firstLoginForm.action, {
+                        method: "POST",
+                        body: new FormData(firstLoginForm),
+                        headers: { "X-Requested-With": "XMLHttpRequest" }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        firstLoginMessage.textContent = result.message || "Unable to change the password.";
+                        return;
+                    }
+                    window.location.assign(result.redirect_url);
+                } catch {
+                    firstLoginMessage.textContent = "Unable to change the password right now. Please try again.";
+                }
+            });
+
+            [newPassword, confirmPassword].forEach((input) => {
+                input.addEventListener("input", () => {
+                    firstLoginMessage.textContent = "";
+                    if (input.value) {
+                        const error = input === newPassword ? newPasswordError : confirmPasswordError;
+                        error.hidden = true;
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

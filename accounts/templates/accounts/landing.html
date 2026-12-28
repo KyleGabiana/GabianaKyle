@@ -1,0 +1,699 @@
+{% load static %}
+<!doctype html>
+<html lang="en" class="landing-page">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F1F4D">
+    <title>CEC Library | Cebu Eastern College</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/library-portal.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="Cebu Eastern College Library home">
+                <img class="logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+                <span class="brand-text">
+                    <strong>CEBU EASTERN COLLEGE</strong>
+                    <span>LIBRARY</span>
+                </span>
+            </a>
+
+            <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
+                <a href="#home" aria-current="location">Home</a>
+                <a href="#catalog">Catalog</a>
+                <a href="#digital-resources">Digital Resources</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <a class="account-button" href="{% url 'login' %}" aria-label="Portal Login">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M5.8 19c.6-3.1 2.7-4.8 6.2-4.8s5.6 1.7 6.2 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <span>Portal Login</span>
+            </a>
+
+            <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="primaryNav" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-shell">
+            <section class="hero" id="home" aria-labelledby="welcomeHeading">
+                <div class="hero-copy">
+                    <h1 id="welcomeHeading">Welcome to the<br><span>Cebu Eastern College Library</span></h1>
+                    <p class="hero-subtitle">Your Gateway to Knowledge, Culture, and Discovery</p>
+
+                    <form class="search-form" id="searchForm" role="search">
+                        <label class="visually-hidden" for="catalogSearch">Search the library</label>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+                            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                        <input id="catalogSearch" type="search" placeholder="Search books, articles, e-resources..." autocomplete="off">
+                        <button class="search-button" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                            Search
+                        </button>
+                    </form>
+
+                    <div class="hero-actions">
+                        <a class="hero-button hero-button-gold" href="#catalog">Explore Catalog <span aria-hidden="true">→</span></a>
+                        <a class="hero-button hero-button-outline" href="{% url 'login' %}">Student &amp; Admin Login</a>
+                    </div>
+
+                    <div class="filter-pills" id="filterPills" aria-label="Filter featured items">
+                        <button class="filter-pill" type="button" data-filter="all" aria-pressed="true">All</button>
+                        <button class="filter-pill" type="button" data-filter="books" aria-pressed="false">Books</button>
+                        <button class="filter-pill" type="button" data-filter="e-books" aria-pressed="false">E-Books</button>
+                        <button class="filter-pill" type="button" data-filter="journals" aria-pressed="false">Journals</button>
+                        <button class="filter-pill" type="button" data-filter="articles" aria-pressed="false">Articles</button>
+                    </div>
+                </div>
+                <div class="hero-placeholder" role="img" aria-label="Blank hero image placeholder"></div>
+            </section>
+
+            <section class="quick-links" aria-label="Library quick links">
+                <a class="quick-card highlight" href="#catalog">
+                    <span class="quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 3.8v3M16 3.8v3M4 9h16M8 13h2M14 13h2M8 16.5h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="quick-copy">
+                        <strong>Catalog Search</strong>
+                        <span>Search books, e-books, &amp; archives</span>
+                    </span>
+                </a>
+                <a class="quick-card" href="{% url 'login' %}">
+                    <span class="quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 5.5h16v11H9l-5 3v-14Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M8 10h.01M12 10h.01M16 10h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="quick-copy">
+                        <strong>Study Rooms</strong>
+                        <span>Book collaborative &amp; quiet study spaces</span>
+                    </span>
+                </a>
+                <a class="quick-card" href="#contact">
+                    <span class="quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3v-12Z" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 19.5a3 3 0 0 1 0-6h10M9 8h5M9 11h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="quick-copy">
+                        <strong>Ask Library Admin</strong>
+                        <span>Live research and reference help</span>
+                    </span>
+                </a>
+                <a class="quick-card" href="#catalog" data-filter-link="all">
+                    <span class="quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2v-11Z" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 8h8M8 11h8M8 14h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="quick-copy">
+                        <strong>New Arrivals</strong>
+                        <span>Browse our latest library acquisitions</span>
+                    </span>
+                </a>
+            </section>
+
+            <section class="overview-panels" aria-label="Upcoming events and library hours">
+                <section class="info-panel" aria-labelledby="eventsHeading">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="eventsHeading">Upcoming Events</h2>
+                            <div class="gold-underline" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <ol class="event-list">
+                        <li>
+                            <span class="event-date">Jan 15</span>
+                            <span class="event-details"><strong>Book Fair &amp; Author Talk</strong><time>9:00 AM</time></span>
+                        </li>
+                        <li>
+                            <span class="event-date">Jan 22</span>
+                            <span class="event-details"><strong>Research Essentials Workshop</strong><time>1:30 PM</time></span>
+                        </li>
+                        <li>
+                            <span class="event-date">Feb 05</span>
+                            <span class="event-details"><strong>CEC Literary Circle Gathering</strong><time>3:00 PM</time></span>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="info-panel" aria-labelledby="hoursHeading">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="hoursHeading">Library Hours</h2>
+                            <div class="gold-underline" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <div class="today-hours">
+                        <span>Today's Hours</span>
+                        <strong id="todayHours" aria-live="polite">Checking today's hours…</strong>
+                    </div>
+                    <ul class="hours-list">
+                        <li><span>Monday – Friday</span><span>7:30 AM – 5:30 PM</span></li>
+                        <li><span>Saturday</span><span>8:00 AM – 12:00 PM</span></li>
+                        <li><span>Sunday</span><span>Closed</span></li>
+                    </ul>
+                    <a class="panel-button" href="#contact">Contact Library Desk</a>
+                </section>
+            </section>
+
+            <section class="featured-section" id="featured" aria-labelledby="featuredHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="featuredHeading">Featured &amp; New Arrivals</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                    <a class="view-all" href="#featured" data-filter-link="all">View All</a>
+                </div>
+
+                <div class="carousel">
+                    <button class="carousel-arrow prev" type="button" aria-label="Show previous titles" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <div class="carousel-track" id="carouselTrack" tabindex="0" aria-label="Featured library items">
+                        <article class="book-card" data-category="books" data-saveable-book data-saved-book-type="Book" data-saved-book-author="Guest Editors" data-saved-book-availability="Available • Main Library">
+                            <span class="status-badge">Available</span>
+                            <div class="cover-placeholder" aria-hidden="true"></div>
+                            <h3 class="book-title">Author Talk &amp; Book Fair</h3>
+                            <p class="book-subtitle">Guest Editors<br>7:30 AM – 3:30 PM</p>
+                            <div class="rating" aria-label="5 out of 5 stars, 3 reviews">
+                                <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                                <span class="rating-count">(3)</span>
+                            </div>
+                            {% if saved_list_owner %}<button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>{% endif %}
+                        </article>
+                        <article class="book-card" data-category="journals">
+                            <span class="status-badge">Available</span>
+                            <div class="cover-placeholder" aria-hidden="true"></div>
+                            <h3 class="book-title">Research &amp; Citation Workshop</h3>
+                            <p class="book-subtitle">1:00 PM – 3:00 PM</p>
+                            <div class="rating" aria-label="5 out of 5 stars, 3 reviews">
+                                <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                                <span class="rating-count">(3)</span>
+                            </div>
+                        </article>
+                        <article class="book-card" data-category="e-books" data-saveable-book data-saved-book-type="E-Book" data-saved-book-author="Author Name" data-saved-book-availability="Available Online">
+                            <span class="status-badge resource">E-Resource</span>
+                            <div class="cover-placeholder" aria-hidden="true"></div>
+                            <h3 class="book-title">CEC Literary &amp; Reading Circle</h3>
+                            <p class="book-subtitle">By Author Name</p>
+                            <div class="rating" aria-label="5 out of 5 stars, 5 reviews">
+                                <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                                <span class="rating-count">(5)</span>
+                            </div>
+                            {% if saved_list_owner %}<button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>{% endif %}
+                        </article>
+                        <article class="book-card" data-category="articles">
+                            <span class="status-badge new">New</span>
+                            <div class="cover-placeholder" aria-hidden="true"></div>
+                            <h3 class="book-title">Science, Sciences, and Science Chemistry</h3>
+                            <p class="book-subtitle">By Author Name</p>
+                            <div class="rating" aria-label="5 out of 5 stars, 2 reviews">
+                                <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                                <span class="rating-count">(2)</span>
+                            </div>
+                        </article>
+                        <article class="book-card" data-category="books" data-saveable-book data-saved-book-type="Book" data-saved-book-author="Author Name" data-saved-book-availability="Available • Main Library">
+                            <span class="status-badge new">New</span>
+                            <div class="cover-placeholder" aria-hidden="true"></div>
+                            <h3 class="book-title">Young Adult Literature</h3>
+                            <p class="book-subtitle">By Author Name</p>
+                            <div class="rating" aria-label="5 out of 5 stars, 2 reviews">
+                                <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                                <span class="rating-count">(2)</span>
+                            </div>
+                            {% if saved_list_owner %}<button class="save-book-button" data-save-book type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span data-save-book-label>Save</span></button>{% endif %}
+                        </article>
+                    </div>
+                    <button class="carousel-arrow next" type="button" aria-label="Show next titles">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="empty-results" id="emptyResults" aria-live="polite" hidden>No titles match your search. Try another term or filter.</p>
+            </section>
+
+            <section class="content-section" id="catalog" aria-labelledby="catalogHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="catalogHeading">Catalog</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <p class="section-description">Browse featured library materials by type.</p>
+                <div class="content-grid">
+                    <a class="content-card" href="#featured" data-filter-link="books">
+                        <strong>Books</strong>
+                        <span>View featured books and new arrivals.</span>
+                    </a>
+                    <a class="content-card" href="#featured" data-filter-link="e-books">
+                        <strong>E-Books</strong>
+                        <span>View featured e-books and digital resources.</span>
+                    </a>
+                    <a class="content-card" href="#featured" data-filter-link="journals">
+                        <strong>Journals</strong>
+                        <span>Browse featured journals.</span>
+                    </a>
+                    <a class="content-card" href="#featured" data-filter-link="articles">
+                        <strong>Articles</strong>
+                        <span>Browse featured articles.</span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="content-section" id="digital-resources" aria-labelledby="resourcesHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="resourcesHeading">Digital Resources</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="content-grid two">
+                    <a class="content-card" href="#featured" data-filter-link="e-books">
+                        <strong>CEC Literary &amp; Reading Circle</strong>
+                        <span>By Author Name</span>
+                    </a>
+                    <a class="content-card" href="#featured" data-filter-link="e-books">
+                        <strong>Digital Archive</strong>
+                        <span>CEC historical collections &amp; heritage</span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="content-section" id="research-guides" aria-labelledby="guidesHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="guidesHeading">Research Guides</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <p class="section-description">Start your research with confidence. Our guides help you find, evaluate, and cite reliable sources.</p>
+                <div class="content-grid">
+                    <article class="content-card">
+                        <strong>Choosing a Topic</strong>
+                        <span>Narrow a broad idea into a clear research question.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Finding Sources</strong>
+                        <span>Search books, journals, and theses in the library.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Evaluating Information</strong>
+                        <span>Check the author, date, and accuracy of a source.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Citing Sources</strong>
+                        <span>Learn APA and MLA basics and avoid plagiarism.</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-section" id="services" aria-labelledby="servicesHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="servicesHeading">Services</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <p class="section-description">Support for every learner and teacher at Cebu Eastern College.</p>
+                <div class="content-grid">
+                    <article class="content-card">
+                        <strong>Book Borrowing and Renewal</strong>
+                        <span>Borrow, return, and renew library materials.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Reference Assistance</strong>
+                        <span>Ask a librarian for help with research.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Study Room Reservation</strong>
+                        <span>Book a quiet or group study space.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Computer and Internet Access</strong>
+                        <span>Use workstations for academic work.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Printing and Scanning</strong>
+                        <span>Request copies of school documents.</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-section" id="about" aria-labelledby="aboutHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="aboutHeading">About</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <p class="about-copy">The Cebu Eastern College Library supports the learning, teaching, and research of the college community. We provide books, digital resources, and a quiet place to study.</p>
+                <div class="content-grid three">
+                    <article class="content-card">
+                        <strong>Our Mission</strong>
+                        <span>To give students and teachers easy access to reliable information.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Our Vision</strong>
+                        <span>A welcoming library that inspires lifelong learning.</span>
+                    </article>
+                    <article class="content-card">
+                        <strong>Visit Us</strong>
+                        <span>Leon Kilat St., Cebu City, Philippines</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-section" id="contact" aria-labelledby="contactHeading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="contactHeading">Contact</h2>
+                        <div class="gold-underline" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <p class="section-description">Visit the library or contact the Library Desk for help.</p>
+                <div class="content-grid two">
+                    <article class="content-card">
+                        <strong>Visit Us</strong>
+                        <span>Leon Kilat St., Cebu City, Philippines</span>
+                    </article>
+                    <a class="content-card" href="mailto:library@cebueasterncollege.edu.ph">
+                        <strong>Contact Library Desk</strong>
+                        <span>library@cebueasterncollege.edu.ph</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>© Cebu Eastern College Library. All Rights Reserved. | Leon Kilat St., Cebu City, Philippines</p>
+            <div class="social-icons" aria-label="Social media">
+                <span role="img" aria-label="Facebook">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.3-1.3 1.4-1.3h1.5V5.6c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v1.9H8v2.8h2.5V21h3Z" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span role="img" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.7"/>
+                        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+                        <circle cx="17.6" cy="6.8" r="1" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span role="img" aria-label="YouTube">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M21 7.2a2.5 2.5 0 0 0-1.8-1.8C17.6 5 12 5 12 5s-5.6 0-7.2.4A2.5 2.5 0 0 0 3 7.2 26 26 0 0 0 2.6 12c0 1.6.1 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C6.4 19 12 19 12 19s5.6 0 7.2-.4a2.5 2.5 0 0 0 1.8-1.8c.3-1.6.4-3.2.4-4.8s-.1-3.2-.4-4.8Z" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="m10 9 5 3-5 3V9Z" fill="currentColor"/>
+                    </svg>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    {{ saved_list_owner|json_script:"saved-list-owner" }}
+    <script>
+        (() => {
+            const nav = document.querySelector("#primaryNav");
+            const menuButton = document.querySelector(".menu-toggle");
+            const header = document.querySelector(".site-header");
+            const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+            const navSections = navLinks.flatMap((link) => {
+                const target = document.querySelector(link.getAttribute("href"));
+                const sections = link.getAttribute("href") === "#catalog"
+                    ? [document.querySelector("#featured"), target]
+                    : [target];
+                return sections
+                    .filter(Boolean)
+                    .map((section) => ({ link, section }));
+            });
+            const filterButtons = [...document.querySelectorAll(".filter-pill")];
+            const filterLinks = document.querySelectorAll("[data-filter-link]");
+            const cards = [...document.querySelectorAll(".book-card")];
+            const savedBookButtons = [...document.querySelectorAll("[data-save-book]")];
+            const searchForm = document.querySelector("#searchForm");
+            const searchInput = document.querySelector("#catalogSearch");
+            const emptyResults = document.querySelector("#emptyResults");
+            const track = document.querySelector("#carouselTrack");
+            const previousButton = document.querySelector(".carousel-arrow.prev");
+            const nextButton = document.querySelector(".carousel-arrow.next");
+            const todayHours = document.querySelector("#todayHours");
+            const savedListOwner = JSON.parse(document.querySelector("#saved-list-owner").textContent);
+            const savedListStorageKey = savedListOwner
+                ? `cec-library-saved-reading-list:${encodeURIComponent(String(savedListOwner).trim().toLowerCase())}`
+                : null;
+            const getSavedBookId = (title, type) => (
+                `${type.toLowerCase()}::${title.trim().normalize("NFKC").toLowerCase()}`
+            );
+            const parseSavedBooks = (serialized) => {
+                if (serialized === null) return [];
+                const parsed = JSON.parse(serialized);
+                if (!Array.isArray(parsed)) throw new Error("The saved reading list data is invalid.");
+                const seenIds = new Set();
+                const invalidEntry = parsed.some((book) => {
+                    if (
+                        !book
+                        || typeof book.id !== "string"
+                        || typeof book.title !== "string"
+                        || !book.title.trim()
+                        || typeof book.author !== "string"
+                        || !["Book", "E-Book"].includes(book.type)
+                        || typeof book.availability !== "string"
+                        || typeof book.savedAt !== "string"
+                        || Number.isNaN(new Date(book.savedAt).getTime())
+                        || book.id !== getSavedBookId(book.title, book.type)
+                        || seenIds.has(book.id)
+                    ) {
+                        return true;
+                    }
+                    seenIds.add(book.id);
+                    return false;
+                });
+                if (invalidEntry) throw new Error("The saved reading list contains invalid entries.");
+                return parsed;
+            };
+            let savedBooks = savedListStorageKey
+                ? parseSavedBooks(window.localStorage.getItem(savedListStorageKey))
+                : [];
+            let selectedFilter = "all";
+            let activeNavFrame = 0;
+
+            const updateTodayHours = () => {
+                const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(new Date());
+                const hours = weekday === "Sunday"
+                    ? "Closed"
+                    : weekday === "Saturday"
+                        ? "8:00 AM – 12:00 PM"
+                        : "7:30 AM – 5:30 PM";
+                todayHours.textContent = hours;
+            };
+
+            const updateActiveNav = () => {
+                const activationOffset = header.getBoundingClientRect().height
+                    + Math.min(window.innerHeight * .2, 160);
+                let activeLink = navLinks[0];
+
+                navSections.forEach(({ link, section }) => {
+                    if (section.getBoundingClientRect().top <= activationOffset) {
+                        activeLink = link;
+                    }
+                });
+
+                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                    const lastLink = navLinks[navLinks.length - 1];
+                    if (window.location.hash === lastLink.getAttribute("href")) {
+                        activeLink = lastLink;
+                    }
+                }
+
+                navLinks.forEach((link) => {
+                    if (link === activeLink) {
+                        link.setAttribute("aria-current", "location");
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+                });
+            };
+
+            const scheduleActiveNavUpdate = () => {
+                if (activeNavFrame) return;
+                activeNavFrame = window.requestAnimationFrame(() => {
+                    activeNavFrame = 0;
+                    updateActiveNav();
+                });
+            };
+
+            const closeMenu = () => {
+                nav.classList.remove("is-open");
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open menu");
+            };
+
+            const updateCarouselButtons = () => {
+                const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                previousButton.disabled = track.scrollLeft <= 2;
+                nextButton.disabled = track.scrollLeft >= maxScroll - 2;
+            };
+
+            const updateCards = () => {
+                const query = searchInput.value.trim().toLocaleLowerCase();
+                let visibleCount = 0;
+
+                cards.forEach((card) => {
+                    const matchesCategory = selectedFilter === "all" || card.dataset.category === selectedFilter;
+                    const searchableText = [
+                        card.querySelector(".book-title").textContent,
+                        card.querySelector(".book-subtitle").textContent,
+                    ].join(" ").toLocaleLowerCase();
+                    const matchesSearch = !query || searchableText.includes(query);
+                    const visible = matchesCategory && matchesSearch;
+                    card.hidden = !visible;
+                    if (visible) visibleCount += 1;
+                });
+
+                track.scrollLeft = 0;
+                emptyResults.hidden = visibleCount !== 0;
+                window.requestAnimationFrame(updateCarouselButtons);
+            };
+            const updateSavedBookButtons = () => {
+                savedBookButtons.forEach((button) => {
+                    const card = button.closest("[data-saved-book-type]");
+                    const title = card.querySelector(".book-title").textContent.trim();
+                    const id = getSavedBookId(title, card.dataset.savedBookType);
+                    const isSaved = savedBooks.some((book) => book.id === id);
+                    button.setAttribute("aria-pressed", String(isSaved));
+                    button.setAttribute(
+                        "aria-label",
+                        isSaved ? `Remove ${title} from Saved Reading List` : `Save ${title} to Saved Reading List`
+                    );
+                    button.querySelector("[data-save-book-label]").textContent = isSaved ? "Saved" : "Save";
+                });
+            };
+            const persistSavedBooks = (nextSavedBooks) => {
+                if (!savedListStorageKey) return;
+                window.localStorage.setItem(savedListStorageKey, JSON.stringify(nextSavedBooks));
+                savedBooks = nextSavedBooks;
+                updateSavedBookButtons();
+            };
+            const getSavedBookFromCard = (button) => {
+                const card = button.closest("[data-saved-book-type]");
+                const title = card.querySelector(".book-title").textContent.trim();
+                const type = card.dataset.savedBookType;
+                const author = card.dataset.savedBookAuthor;
+                const availability = card.dataset.savedBookAvailability;
+                if (!title || !["Book", "E-Book"].includes(type) || !author || !availability) {
+                    throw new Error("The selected catalog item has incomplete sample data.");
+                }
+                return { id: getSavedBookId(title, type), title, author, type, availability };
+            };
+            const toggleSavedBook = (button) => {
+                const book = getSavedBookFromCard(button);
+                const existingIndex = savedBooks.findIndex((item) => item.id === book.id);
+                const nextSavedBooks = [...savedBooks];
+                if (existingIndex >= 0) {
+                    nextSavedBooks.splice(existingIndex, 1);
+                } else {
+                    nextSavedBooks.unshift({ ...book, savedAt: new Date().toISOString() });
+                }
+                persistSavedBooks(nextSavedBooks);
+            };
+
+            const chooseFilter = (filter) => {
+                selectedFilter = filter;
+                filterButtons.forEach((button) => {
+                    button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+                });
+                updateCards();
+            };
+
+            menuButton.addEventListener("click", () => {
+                const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+                nav.classList.toggle("is-open", !isOpen);
+                menuButton.setAttribute("aria-expanded", String(!isOpen));
+                menuButton.setAttribute("aria-label", isOpen ? "Open menu" : "Close menu");
+            });
+
+            nav.querySelectorAll("a").forEach((link) => {
+                link.addEventListener("click", () => {
+                    closeMenu();
+                    scheduleActiveNavUpdate();
+                });
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") closeMenu();
+            });
+
+            filterButtons.forEach((button) => {
+                button.addEventListener("click", () => chooseFilter(button.dataset.filter));
+            });
+
+            filterLinks.forEach((link) => {
+                link.addEventListener("click", () => {
+                    chooseFilter(link.dataset.filterLink);
+                    closeMenu();
+                });
+            });
+
+            savedBookButtons.forEach((button) => {
+                button.addEventListener("click", () => toggleSavedBook(button));
+            });
+            updateSavedBookButtons();
+            window.addEventListener("storage", (event) => {
+                if (event.key !== savedListStorageKey && event.key !== null) return;
+                savedBooks = parseSavedBooks(event.key === null ? null : event.newValue);
+                updateSavedBookButtons();
+            });
+
+            searchInput.addEventListener("input", updateCards);
+            searchForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                updateCards();
+                document.querySelector("#featured").scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+
+            const scrollCarousel = (direction) => {
+                const card = track.querySelector(".book-card:not([hidden])");
+                const gap = Number.parseFloat(getComputedStyle(track).gap) || 15;
+                const amount = card ? card.getBoundingClientRect().width + gap : track.clientWidth;
+                track.scrollBy({ left: direction * amount, behavior: "smooth" });
+            };
+
+            previousButton.addEventListener("click", () => scrollCarousel(-1));
+            nextButton.addEventListener("click", () => scrollCarousel(1));
+            track.addEventListener("scroll", updateCarouselButtons, { passive: true });
+            window.addEventListener("resize", updateCarouselButtons);
+            window.addEventListener("scroll", scheduleActiveNavUpdate, { passive: true });
+            window.addEventListener("resize", scheduleActiveNavUpdate);
+            window.addEventListener("hashchange", scheduleActiveNavUpdate);
+            updateTodayHours();
+            updateCarouselButtons();
+            scheduleActiveNavUpdate();
+        })();
+    </script>
+</body>
+</html>

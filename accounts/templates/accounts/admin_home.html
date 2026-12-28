@@ -1,0 +1,2227 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block title %}Admin Dashboard | CEC Library{% endblock %}
+{% block body_class %}admin-dashboard-page{% endblock %}
+{% block stylesheet %}
+    <link rel="stylesheet" href="{% static 'accounts/css/admin.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+
+{% endblock %}
+
+{% block site_header %}
+<header class="admin-header">
+    <a class="admin-brand" href="{% url 'admin_home' %}" aria-label="Cebu Eastern College Library admin dashboard">
+        <img class="admin-logo-placeholder cec-logo-image" src="{% static 'accounts/images/cebu-eastern-college-logo.png' %}" alt="">
+        <span class="admin-brand-copy">
+            <strong>CEBU EASTERN COLLEGE</strong>
+            <span>LIBRARY</span>
+        </span>
+    </a>
+    <nav class="admin-nav" id="adminNav" aria-label="Admin navigation">
+        <a href="{% url 'admin_home' %}" class="is-active" aria-current="page">Dashboard</a>
+        <a href="{% url 'coming_soon' 'catalog' %}">Catalog Management</a>
+        <a href="{% url 'coming_soon' 'borrowers' %}">Borrowers</a>
+        <a href="{% url 'register_student' %}">Account Management</a>
+        <a href="#activity">Reports</a>
+    </nav>
+    <div class="admin-header-actions">
+        <div class="admin-profile-menu">
+            <button class="admin-profile-trigger" id="adminProfileButton" type="button" aria-expanded="false" aria-controls="adminProfileMenu" aria-label="Admin profile menu">
+                <span class="admin-avatar-placeholder" aria-hidden="true"></span>
+                <span class="admin-profile-copy"><strong>Admin</strong><span>/ Library Admin</span></span>
+            </button>
+            <div class="admin-profile-dropdown" id="adminProfileMenu" hidden>
+                <a href="{% url 'admin_profile' %}">Edit Profile</a>
+            </div>
+        </div>
+        <div class="admin-notifications-menu" id="adminNotificationsMenu">
+            <button class="admin-icon-button" id="adminNotifications" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationPanel">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="admin-notification-badge" id="adminNotificationBadge" hidden></span>
+            </button>
+            <section class="admin-header-dropdown" id="adminNotificationPanel" aria-label="Notifications" hidden>
+                <div class="admin-header-dropdown-head">
+                    <h2>Notifications</h2>
+                    <button class="admin-dropdown-mark-read" id="adminMarkAllRead" type="button">Mark all as read</button>
+                </div>
+                <ul class="admin-notification-list" id="adminNotificationList"></ul>
+                <p class="admin-notification-empty" id="adminNotificationEmpty" hidden>No new notifications</p>
+            </section>
+        </div>
+        <div class="admin-settings-menu" id="adminSettingsMenu">
+            <button class="admin-icon-button" id="adminSettingsButton" type="button" aria-label="Settings" aria-expanded="false" aria-controls="adminSettingsDropdown">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="m19 15 .2.2a1.8 1.8 0 0 1-2.5 2.5l-.2-.2a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.2.2a1.8 1.8 0 0 1-2.5-2.5l.2-.2a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.2-.2a1.8 1.8 0 0 1 2.5-2.5l.2.2a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.2-.2a1.8 1.8 0 0 1 2.5 2.5l-.2.2a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <div class="admin-header-dropdown admin-settings-dropdown" id="adminSettingsDropdown" hidden>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Log Out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Open admin menu" aria-controls="adminNav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+    </button>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <section class="admin-banner" aria-labelledby="adminDashboardTitle">
+        <span class="admin-emblem admin-emblem-left" aria-hidden="true"></span>
+        <span class="admin-emblem admin-emblem-right" aria-hidden="true"></span>
+        <div class="admin-banner-copy">
+            <p class="admin-eyebrow">ADMINISTRATIVE CONTROL PANEL</p>
+            <h1 id="adminDashboardTitle">Welcome back, Library Admin</h1>
+            <p>Cebu Eastern College Library &bull; Administrative Control Panel</p>
+        </div>
+        <div class="admin-search-area">
+            <form class="admin-search" id="adminSearchForm" action="{% url 'admin_home' %}" method="get" role="search">
+                <label class="visually-hidden" for="adminSearchQuery">Search catalog, ISBN, student ID, or accession number</label>
+                <input id="adminSearchQuery" name="q" type="search" placeholder="Search catalog, ISBN, student ID, or accession number..." autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+            <div class="admin-search-filters" role="group" aria-label="Search filters">
+                <button type="button" class="is-active" data-search-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-search-filter="books" aria-pressed="false">Books</button>
+                <button type="button" data-search-filter="student-id" aria-pressed="false">Student ID</button>
+                <button type="button" data-search-filter="isbn" aria-pressed="false">ISBN</button>
+                <button type="button" data-search-filter="reservations" aria-pressed="false">Reservations</button>
+            </div>
+        </div>
+        <p class="admin-action-message" id="adminActionMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="admin-panel admin-reservations-panel" id="adminReservationsPanel" aria-labelledby="adminReservationsTitle" hidden>
+        <div class="admin-panel-heading">
+        <div>
+            <p class="admin-panel-eyebrow">RESERVATION MANAGEMENT</p>
+            <h2 id="adminReservationsTitle">Reservations</h2>
+        </div>
+        </div>
+        <div class="admin-reservation-filters" role="group" aria-label="Reservation sub-filters">
+        <button type="button" class="is-active" data-reservation-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-reservation-filter="Pending" aria-pressed="false">Pending</button>
+        <button type="button" data-reservation-filter="Approved" aria-pressed="false">Approved</button>
+        <button type="button" data-reservation-filter="Study Room" aria-pressed="false">Study Rooms</button>
+        <button type="button" data-reservation-filter="Book Hold" aria-pressed="false">Book Holds</button>
+        </div>
+        <div class="admin-table-wrap">
+        <table class="activity-table admin-reservation-table" id="adminReservationsTable">
+            <thead>
+                <tr>
+                    <th scope="col">Reference No.</th>
+                    <th scope="col">Student (name and ID)</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Date and Time</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminReservationsRows"></tbody>
+        </table>
+        </div>
+        <p class="admin-search-empty" id="adminReservationsEmpty" hidden>No reservations found</p>
+    </section>
+
+    <section class="admin-stat-grid" aria-label="Library statistics">
+        <article class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">TOTAL BOOKS</span>
+                <span class="admin-stat-icon books-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5ZM4 5.5V21m4-14h8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </span>
+            </div>
+            <strong class="admin-stat-value" id="totalBooksCount">42,850</strong>
+            <p class="admin-stat-description"><span id="availableBooksCount">38,210</span> Available &bull; 4,640 On Loan</p>
+            <span class="admin-stat-badge badge-positive">+142 this month</span>
+        </article>
+        <article class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">ACTIVE LOANS</span>
+                <span class="admin-stat-icon loans-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8m-8 4h5m3 1v6m-3-3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+            </div>
+            <strong class="admin-stat-value">4,640</strong>
+            <p class="admin-stat-description">Currently in circulation</p>
+        </article>
+        <article class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">OVERDUE RETURNS</span>
+                <span class="admin-stat-icon overdue-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2m-3 3h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+            </div>
+            <strong class="admin-stat-value">184</strong>
+            <p class="admin-stat-description">Requires follow-up</p>
+        </article>
+        <article class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">PENDING RESERVATIONS</span>
+                <span class="admin-stat-icon reservations-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 3v4m10-4v4M4 9h16m-11 4h.01m4 0h.01m-4 4h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+            </div>
+            <strong class="admin-stat-value" id="pendingReservationCount">4</strong>
+            <p class="admin-stat-description">Reservations awaiting review</p>
+        </article>
+    </section>
+
+    <div class="admin-content-grid">
+        <section class="admin-panel activity-panel" id="activity" aria-labelledby="activityTitle">
+            <div class="admin-panel-heading">
+                <div>
+                    <p class="admin-panel-eyebrow">TODAY</p>
+                    <h2 id="activityTitle">Recent Circulation Activity</h2>
+                </div>
+                <a class="admin-gold-link" href="{% url 'admin_transactions' %}">View All Transactions (<span id="activityTransactionCount" aria-live="polite"></span>) <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <div class="admin-table-wrap" id="adminTableWrap">
+                <table class="activity-table" id="activityTable">
+                    <thead>
+                        <tr>
+                            <th scope="col">Transaction</th>
+                            <th scope="col">Borrower</th>
+                            <th scope="col">Item</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-borrower="Mark Joshua Santos" data-borrower-id="2022-0145" data-item="Philippine History &amp; Culture" data-isbn="9780000000001">
+                            <td>Book Return</td>
+                            <td><strong>Mark Joshua Santos</strong><small>2022-0145</small></td>
+                            <td>Philippine History &amp; Culture<small>Sample ISBN: 9780000000001</small></td>
+                            <td><span class="activity-status status-returned">Returned</span></td>
+                            <td>Today, 02:45 PM</td>
+                        </tr>
+                        <tr data-borrower="Sofia Marie Lim" data-borrower-id="2023-0892" data-item="Introduction to Python Programming" data-isbn="9780000000002">
+                            <td>Book Checkout</td>
+                            <td><strong>Sofia Marie Lim</strong><small>2023-0892</small></td>
+                            <td>Introduction to Python Programming<small>Sample ISBN: 9780000000002</small></td>
+                            <td><span class="activity-status status-checked-out">Checked Out</span></td>
+                            <td>Today, 01:15 PM</td>
+                        </tr>
+                        <tr data-borrower="David Reyes" data-borrower-id="2021-0561" data-item="Fundamentals of Engineering" data-isbn="9780000000003">
+                            <td>Book Checkout</td>
+                            <td><strong>David Reyes</strong><small>2021-0561</small></td>
+                            <td>Fundamentals of Engineering<small>Sample ISBN: 9780000000003</small></td>
+                            <td><span class="activity-status status-checked-out">Checked Out</span></td>
+                            <td>Today, 11:30 AM</td>
+                        </tr>
+                        <tr data-borrower="Angela Cruz" data-borrower-id="2022-0312" data-item="World Literature &amp; Composition" data-isbn="9780000000004">
+                            <td>Overdue Return</td>
+                            <td><strong>Angela Cruz</strong><small>2022-0312</small></td>
+                            <td>World Literature &amp; Composition<small>Sample ISBN: 9780000000004</small></td>
+                            <td><span class="activity-status status-overdue">Overdue</span></td>
+                            <td>Yesterday, 04:00 PM</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="admin-search-empty" id="adminSearchEmpty" hidden>No matching sample records found.</p>
+        </section>
+
+        <aside class="admin-side-column">
+            <section class="admin-panel quick-actions-panel" aria-labelledby="quickActionsTitle">
+                <div class="admin-panel-heading">
+                    <div>
+                        <p class="admin-panel-eyebrow">SHORTCUTS</p>
+                        <h2 id="quickActionsTitle">Quick Admin Actions</h2>
+                    </div>
+                </div>
+                <div class="admin-quick-actions">
+                    <a class="admin-quick-action" href="{% url 'register_student' %}">
+                        <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19c.4-3 2.3-4.5 5.5-4.5 2 0 3.5.7 4.5 2m3.5-5.5a2.5 2.5 0 1 0 0-5m0 4.5c2.2.3 3.4 1.6 3.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                        <span>Add Student Account</span>
+                    </a>
+                    <button class="admin-quick-action" id="openAddBook" type="button" aria-haspopup="dialog" aria-controls="addBookModal">
+                        <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8m-8 4h5m3 1v6m-3-3h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span>Add New Book</span>
+                    </button>
+                    <button class="admin-quick-action" id="openCirculation" type="button" aria-haspopup="dialog" aria-controls="circulationModal">
+                        <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h13m0 0-3-3m3 3-3 3M20 17H7m0 0 3 3m-3-3 3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span>Issue / Return Book</span>
+                    </button>
+                    <button class="admin-quick-action" id="exportReports" type="button">
+                        <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span>Export Reports</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="admin-panel inventory-panel" id="inventoryTasks" aria-labelledby="inventoryTitle">
+                <div class="admin-panel-heading">
+                    <div>
+                        <p class="admin-panel-eyebrow">NEEDS ATTENTION</p>
+                        <h2 id="inventoryTitle">Inventory Alerts &amp; Tasks</h2>
+                    </div>
+                </div>
+                <ul class="admin-alert-list">
+                    <li class="alert-warning">
+                        <span class="alert-mark" aria-hidden="true">!</span>
+                        <span><strong>Low Stock Warning</strong><small>3 titles under minimum copies</small></span>
+                    </li>
+                    <li id="reservations" class="alert-info">
+                        <span class="alert-mark" aria-hidden="true"><span id="pendingReservationAlertCount">4</span></span>
+                        <span><strong>Pending Room 204 Reservation</strong><small><span id="pendingReservationAlertText">4 approvals to review</span></small></span>
+                    </li>
+                    <li class="alert-danger">
+                        <span class="alert-mark" aria-hidden="true">!</span>
+                        <span><strong>Overdue notification email batch ready</strong><small>184 recipients</small></span>
+                    </li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</div>
+<div class="circulation-modal" id="reservationDialogModal" hidden>
+    <section class="circulation-dialog" role="dialog" aria-modal="true" aria-labelledby="reservationDialogTitle" tabindex="-1">
+        <div class="circulation-dialog-header">
+            <div>
+                <h2 id="reservationDialogTitle">Reservation Details</h2>
+                <p id="reservationDialogSubtitle">Review reservation information.</p>
+            </div>
+            <button class="circulation-close" id="closeReservationDialog" type="button" aria-label="Close dialog">&times;</button>
+        </div>
+        <div id="reservationDialogContent"></div>
+        <label class="reservation-reason-field" id="reservationReasonField" for="reservationDeclineReason" hidden>
+            Reason for declining
+            <textarea id="reservationDeclineReason" maxlength="500"></textarea>
+        </label>
+        <p class="circulation-message" id="reservationDialogMessage" role="alert" aria-live="polite"></p>
+        <div class="circulation-actions">
+            <button id="cancelReservationDialog" type="button">Close</button>
+            <button class="circulation-primary" id="confirmReservationDialog" type="button" hidden>Confirm Decline</button>
+        </div>
+    </section>
+</div>
+<div class="circulation-modal" id="circulationModal" hidden>
+    <section class="circulation-dialog" role="dialog" aria-modal="true" aria-labelledby="circulationTitle" tabindex="-1">
+        <div class="circulation-dialog-header">
+            <div>
+                <h2 id="circulationTitle">Issue / Return Book</h2>
+                <p>Process sample library transactions.</p>
+            </div>
+            <button class="circulation-close" id="closeCirculation" type="button" aria-label="Close dialog">&times;</button>
+        </div>
+        <div class="circulation-tabs" role="tablist" aria-label="Circulation transaction">
+            <button id="issueTab" type="button" role="tab" aria-selected="true" aria-controls="issuePanel">Issue Book</button>
+            <button id="returnTab" type="button" role="tab" aria-selected="false" aria-controls="returnPanel" tabindex="-1">Return Book</button>
+        </div>
+        <div id="issuePanel" role="tabpanel" aria-labelledby="issueTab">
+            <div class="circulation-form-grid">
+                <label class="circulation-field circulation-field-full" for="issueStudentSearch">
+                    Search student by ID or name
+                    <input id="issueStudentSearch" type="search" list="circulationStudentOptions" placeholder="Enter student ID or full name" autocomplete="off">
+                </label>
+                <div class="circulation-info circulation-field-full" id="issueStudentDetails" aria-live="polite">Search for a sample student to see account details.</div>
+                <label class="circulation-field circulation-field-full" for="issueBookSearch">
+                    Search book by title, ISBN, or accession number
+                    <input id="issueBookSearch" type="search" list="circulationBookOptions" placeholder="Enter title, ISBN, or accession number" autocomplete="off">
+                </label>
+                <div class="circulation-info circulation-field-full" id="issueBookDetails" aria-live="polite">Search for a sample book to see availability.</div>
+                <label class="circulation-field" for="issueBorrowDate">Borrow date
+                    <input id="issueBorrowDate" type="date" readonly>
+                </label>
+                <label class="circulation-field" for="issueDueDate">Due date
+                    <input id="issueDueDate" type="date">
+                </label>
+            </div>
+            <div class="circulation-summary" id="issueSummary" hidden aria-live="polite"></div>
+            <p class="circulation-message" id="issueMessage" role="status" aria-live="polite"></p>
+            <div class="circulation-actions">
+                <button class="circulation-primary" id="confirmIssue" type="button" disabled>Confirm Issue</button>
+            </div>
+        </div>
+        <div id="returnPanel" role="tabpanel" aria-labelledby="returnTab" hidden>
+            <div class="circulation-form-grid">
+                <label class="circulation-field circulation-field-full" for="returnSearch">
+                    Search by student ID or accession number
+                    <input id="returnSearch" type="search" list="circulationReturnOptions" placeholder="Enter student ID or book accession number" autocomplete="off">
+                </label>
+                <div class="circulation-info circulation-field-full" id="returnStudentDetails" aria-live="polite">Search for a student or accession number with a current loan.</div>
+            </div>
+            <div class="circulation-loan-list" id="returnLoanList" aria-live="polite"></div>
+            <div class="circulation-form-grid" id="returnOptions" hidden>
+                <label class="circulation-field" for="returnCondition">Book condition
+                    <select id="returnCondition">
+                        <option>Good</option><option>Damaged</option><option>Lost</option>
+                    </select>
+                </label>
+                <label class="circulation-field" for="returnFineStatus">Fine status
+                    <select id="returnFineStatus"><option>Unpaid</option><option>Paid</option></select>
+                </label>
+                <div class="circulation-info circulation-field-full" id="returnFine" aria-live="polite">Overdue fine: ₱0.00 (₱5 per day)</div>
+            </div>
+            <p class="circulation-message" id="returnMessage" role="status" aria-live="polite"></p>
+            <div class="circulation-actions">
+                <button class="circulation-primary" id="confirmReturn" type="button" disabled>Confirm Return</button>
+            </div>
+        </div>
+        <datalist id="circulationStudentOptions"></datalist>
+        <datalist id="circulationBookOptions"></datalist>
+        <datalist id="circulationReturnOptions"></datalist>
+    </section>
+</div>
+<div class="circulation-modal add-book-modal" id="addBookModal" hidden>
+    <section class="circulation-dialog" role="dialog" aria-modal="true" aria-labelledby="addBookTitle" tabindex="-1">
+        <div class="circulation-dialog-header">
+            <div>
+                <h2 id="addBookTitle">Add New Book</h2>
+                <p>Add a book record to the sample catalog.</p>
+            </div>
+            <button class="circulation-close" id="closeAddBook" type="button" aria-label="Close dialog">&times;</button>
+        </div>
+        <form class="add-book-form" id="addBookForm" novalidate>
+            <div class="add-book-grid">
+                <div class="add-book-field">
+                    <label for="newBookTitle">Book Title <span aria-hidden="true">*</span></label>
+                    <input id="newBookTitle" name="title" type="text" maxlength="200" autocomplete="off">
+                    <span class="add-book-error" id="newBookTitleError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookAuthor">Author <span aria-hidden="true">*</span></label>
+                    <input id="newBookAuthor" name="author" type="text" maxlength="150" autocomplete="off">
+                    <span class="add-book-error" id="newBookAuthorError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookIsbn">ISBN (10 or 13 digits)</label>
+                    <input id="newBookIsbn" name="isbn" type="text" inputmode="numeric" maxlength="13" autocomplete="off">
+                    <span class="add-book-error" id="newBookIsbnError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookAccession">Accession Number <span aria-hidden="true">*</span></label>
+                    <input id="newBookAccession" name="accession" type="text" maxlength="40" autocomplete="off">
+                    <span class="add-book-error" id="newBookAccessionError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookCategory">Category</label>
+                    <select id="newBookCategory" name="category">
+                        <option value="">Select category</option>
+                        <option>Filipiniana</option><option>Reference</option><option>Textbook</option>
+                        <option>Fiction</option><option>Periodical</option><option>Thesis</option>
+                    </select>
+                    <span class="add-book-error" id="newBookCategoryError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookPublisher">Publisher</label>
+                    <input id="newBookPublisher" name="publisher" type="text" maxlength="150" autocomplete="organization">
+                    <span class="add-book-error" id="newBookPublisherError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookYear">Year Published</label>
+                    <input id="newBookYear" name="year" type="number" min="1" step="1" inputmode="numeric">
+                    <span class="add-book-error" id="newBookYearError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookCopies">Number of Copies <span aria-hidden="true">*</span></label>
+                    <input id="newBookCopies" name="copies" type="number" min="1" step="1" value="1" inputmode="numeric">
+                    <span class="add-book-error" id="newBookCopiesError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field">
+                    <label for="newBookShelf">Shelf Location</label>
+                    <input id="newBookShelf" name="shelf" type="text" maxlength="80" autocomplete="off">
+                    <span class="add-book-error" id="newBookShelfError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field add-book-field-full">
+                    <label for="newBookDescription">Description</label>
+                    <textarea id="newBookDescription" name="description" maxlength="1000"></textarea>
+                    <span class="add-book-error" id="newBookDescriptionError" aria-live="polite"></span>
+                </div>
+                <div class="add-book-field add-book-field-full">
+                    <span>Book Cover</span>
+                    <div class="add-book-cover-row">
+                        <div class="book-cover-placeholder" aria-label="Blank book cover placeholder">Blank cover</div>
+                        <div class="add-book-field">
+                            <label for="newBookCover">Optional JPG or PNG, up to 5 MB</label>
+                            <input id="newBookCover" name="cover" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                            <span class="add-book-helper" id="newBookCoverName">No cover selected. The placeholder stays blank in this demo.</span>
+                            <span class="add-book-error" id="newBookCoverError" aria-live="polite"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="add-book-confirmation" id="duplicateIsbnPrompt" hidden>
+                <p id="duplicateIsbnMessage"></p>
+                <div class="add-book-confirmation-actions">
+                    <button class="add-book-confirm-yes" id="confirmAddCopies" type="button">Add More Copies</button>
+                    <button id="cancelAddCopies" type="button">Go Back</button>
+                </div>
+            </div>
+            <div class="add-book-confirmation" id="unsavedBookPrompt" hidden>
+                <p>You have unsaved entries. Discard them and close this form?</p>
+                <div class="add-book-confirmation-actions">
+                    <button class="add-book-confirm-yes" id="discardBookChanges" type="button">Discard Changes</button>
+                    <button id="keepBookEditing" type="button">Keep Editing</button>
+                </div>
+            </div>
+            <p class="add-book-success" id="addBookSuccess" role="status" aria-live="polite"></p>
+            <div class="circulation-actions add-book-form-actions">
+                <button class="add-book-save" id="saveBook" type="submit">Save Book</button>
+                <button id="saveAndAddAnother" type="button">Save and Add Another</button>
+                <button id="cancelAddBook" type="button">Cancel</button>
+            </div>
+        </form>
+    </section>
+</div>
+<script src="{% static 'accounts/js/admin-transactions.js' %}"></script>
+<script>
+    (() => {
+        const header = document.querySelector(".admin-header");
+        const menuToggle = document.querySelector("#adminMenuToggle");
+        const navigation = document.querySelector("#adminNav");
+        const profileButton = document.querySelector("#adminProfileButton");
+        const profileMenu = document.querySelector("#adminProfileMenu");
+        const adminNotificationsButton = document.querySelector("#adminNotifications");
+        const adminNotificationsMenu = document.querySelector("#adminNotificationsMenu");
+        const adminNotificationPanel = document.querySelector("#adminNotificationPanel");
+        const adminSettingsButton = document.querySelector("#adminSettingsButton");
+        const adminSettingsMenu = document.querySelector("#adminSettingsMenu");
+        const adminSettingsDropdown = document.querySelector("#adminSettingsDropdown");
+        const filters = [...document.querySelectorAll("[data-search-filter]")];
+        const searchForm = document.querySelector("#adminSearchForm");
+        const searchInput = document.querySelector("#adminSearchQuery");
+        const searchLabel = document.querySelector('label[for="adminSearchQuery"]');
+        const actionMessage = document.querySelector("#adminActionMessage");
+        const tableWrap = document.querySelector("#adminTableWrap");
+        let rows = [...document.querySelectorAll("#activityTable tbody tr")];
+        const emptyState = document.querySelector("#adminSearchEmpty");
+        const reservationsPanel = document.querySelector("#adminReservationsPanel");
+        const transactionStore = window.CecLibraryTransactions;
+        const transactionCount = document.querySelector("#activityTransactionCount");
+        const activityTableBody = document.querySelector("#activityTable tbody");
+        const defaultSearchPlaceholder = searchInput.placeholder;
+        const defaultSearchLabel = searchLabel.textContent;
+        let activeFilter = "all";
+
+        function formatActivityDate(value) {
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value);
+            const today = localDateString(new Date());
+            const yesterdayDate = new Date();
+            yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+            const dateValue = localDateString(date);
+            const dateLabel = dateValue === today
+                ? "Today"
+                : dateValue === localDateString(yesterdayDate)
+                    ? "Yesterday"
+                    : date.toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
+            return `${dateLabel}, ${date.toLocaleTimeString("en-PH", { hour: "2-digit", minute: "2-digit" })}`;
+        }
+
+        function renderRecentTransactions() {
+            const recent = transactionStore.list().slice(0, 4);
+            activityTableBody.replaceChildren();
+            recent.forEach((record) => {
+                const row = document.createElement("tr");
+                row.dataset.borrower = record.borrowerName;
+                row.dataset.borrowerId = record.borrowerId;
+                row.dataset.item = record.item;
+                row.dataset.isbn = record.isbn || "";
+
+                const transactionCell = document.createElement("td");
+                const isSampleRecord = record.id.startsWith("CEC-TX-SAMPLE-")
+                    || record.id.startsWith("CEC-TX-DEMO-");
+                transactionCell.textContent = isSampleRecord
+                    ? record.transaction
+                    : `${record.transaction} · ${record.id}`;
+                const borrowerCell = document.createElement("td");
+                const borrowerName = document.createElement("strong");
+                borrowerName.textContent = record.borrowerName;
+                const borrowerId = document.createElement("small");
+                borrowerId.textContent = record.borrowerId;
+                borrowerCell.append(borrowerName, borrowerId);
+                const itemCell = document.createElement("td");
+                itemCell.textContent = record.item;
+                if (record.isbn) {
+                    const isbn = document.createElement("small");
+                    isbn.textContent = `Sample ISBN: ${record.isbn}`;
+                    itemCell.append(isbn);
+                }
+                const statusCell = document.createElement("td");
+                const statusBadge = document.createElement("span");
+                statusBadge.className = `activity-status status-${record.status.toLowerCase().replace(/ /g, "-")}`;
+                statusBadge.textContent = record.status;
+                statusCell.append(statusBadge);
+                const dateCell = document.createElement("td");
+                dateCell.textContent = formatActivityDate(record.date);
+                row.append(transactionCell, borrowerCell, itemCell, statusCell, dateCell);
+                activityTableBody.append(row);
+            });
+            rows = [...activityTableBody.querySelectorAll("tr")];
+            transactionCount.textContent = transactionStore.count().toLocaleString("en-US");
+        }
+
+        window.addEventListener("cec-transactions-updated", renderRecentTransactions);
+        renderRecentTransactions();
+
+        function filterRecords() {
+            const query = searchInput.value.trim().toLowerCase();
+            const isReservationSearch = activeFilter === "reservations";
+            searchInput.placeholder = isReservationSearch
+                ? "Search reservations by student name, student ID, book title, or room..."
+                : defaultSearchPlaceholder;
+            searchLabel.textContent = isReservationSearch
+                ? "Search reservations by student name, student ID, book title, or room"
+                : defaultSearchLabel;
+            if (activeFilter === "reservations") {
+                tableWrap.hidden = true;
+                emptyState.hidden = true;
+                reservationsPanel.hidden = false;
+                window.dispatchEvent(new CustomEvent("admin-reservations-search", { detail: { query } }));
+                return;
+            }
+
+            tableWrap.hidden = false;
+            reservationsPanel.hidden = true;
+            let visibleRows = 0;
+            rows.forEach((row) => {
+                let searchableText = `${row.cells[0].textContent} ${row.cells[1].textContent} ${row.cells[2].textContent} ${row.cells[3].textContent} ${row.cells[4].textContent} ${row.dataset.borrowerId} ${row.dataset.isbn}`;
+                if (activeFilter === "books") {
+                    searchableText = `${row.dataset.item} ${row.dataset.isbn}`;
+                } else if (activeFilter === "student-id") {
+                    searchableText = `${row.dataset.borrower} ${row.dataset.borrowerId}`;
+                } else if (activeFilter === "isbn") {
+                    searchableText = row.dataset.isbn;
+                }
+                const isVisible = searchableText.toLowerCase().includes(query);
+                row.hidden = !isVisible;
+                if (isVisible) visibleRows += 1;
+            });
+            emptyState.hidden = visibleRows > 0;
+            actionMessage.textContent = `Showing ${visibleRows} sample circulation record${visibleRows === 1 ? "" : "s"}.`;
+        }
+
+        const closeAdminProfileMenu = () => {
+            profileMenu.hidden = true;
+            profileButton.setAttribute("aria-expanded", "false");
+        };
+        const closeAdminNotificationMenu = () => {
+            adminNotificationPanel.hidden = true;
+            adminNotificationsButton.setAttribute("aria-expanded", "false");
+        };
+        const closeAdminSettingsMenu = () => {
+            adminSettingsDropdown.hidden = true;
+            adminSettingsButton.setAttribute("aria-expanded", "false");
+        };
+        const closeAdminDropdowns = () => {
+            closeAdminProfileMenu();
+            closeAdminNotificationMenu();
+            closeAdminSettingsMenu();
+        };
+        menuToggle.addEventListener("click", () => {
+            const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+            if (!isOpen) closeAdminDropdowns();
+            header.classList.toggle("is-open", !isOpen);
+            menuToggle.setAttribute("aria-expanded", String(!isOpen));
+            menuToggle.setAttribute("aria-label", isOpen ? "Open admin menu" : "Close admin menu");
+        });
+        navigation.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                header.classList.remove("is-open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.setAttribute("aria-label", "Open admin menu");
+                closeAdminDropdowns();
+            });
+        });
+        profileButton.addEventListener("click", () => {
+            const isOpen = profileButton.getAttribute("aria-expanded") === "true";
+            if (!isOpen) {
+                closeAdminNotificationMenu();
+                closeAdminSettingsMenu();
+                header.classList.remove("is-open");
+                menuToggle.setAttribute("aria-expanded", "false");
+            }
+            profileMenu.hidden = isOpen;
+            profileButton.setAttribute("aria-expanded", String(!isOpen));
+        });
+        adminNotificationsButton.addEventListener("click", () => {
+            const isOpen = adminNotificationsButton.getAttribute("aria-expanded") === "true";
+            if (!isOpen) {
+                closeAdminProfileMenu();
+                closeAdminSettingsMenu();
+                header.classList.remove("is-open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                adminNotificationPanel.hidden = false;
+                renderAdminNotifications();
+            } else {
+                adminNotificationPanel.hidden = true;
+            }
+            adminNotificationsButton.setAttribute("aria-expanded", String(!isOpen));
+        });
+        adminSettingsButton.addEventListener("click", () => {
+            const isOpen = adminSettingsButton.getAttribute("aria-expanded") === "true";
+            if (!isOpen) {
+                closeAdminProfileMenu();
+                closeAdminNotificationMenu();
+                header.classList.remove("is-open");
+                menuToggle.setAttribute("aria-expanded", "false");
+            }
+            adminSettingsDropdown.hidden = isOpen;
+            adminSettingsButton.setAttribute("aria-expanded", String(!isOpen));
+        });
+        document.addEventListener("click", (event) => {
+            if (!profileMenu.contains(event.target) && !profileButton.contains(event.target)) closeAdminProfileMenu();
+            if (!adminNotificationsMenu.contains(event.target)) closeAdminNotificationMenu();
+            if (!adminSettingsMenu.contains(event.target)) closeAdminSettingsMenu();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                closeAdminDropdowns();
+            }
+        });
+        filters.forEach((filter) => {
+            filter.addEventListener("click", () => {
+                activeFilter = filter.dataset.searchFilter;
+                filters.forEach((item) => {
+                    const isActive = item === filter;
+                    item.classList.toggle("is-active", isActive);
+                    item.setAttribute("aria-pressed", String(isActive));
+                });
+                filterRecords();
+            });
+        });
+        searchForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            filterRecords();
+        });
+        searchInput.addEventListener("input", filterRecords);
+        document.querySelector("#exportReports").addEventListener("click", () => {
+            const rowsForExport = [
+                ["Transaction", "Borrower", "Borrower ID", "Item", "ISBN", "Status", "Date"],
+                ...rows.map((row) => [
+                    row.cells[0].innerText,
+                    row.dataset.borrower,
+                    row.dataset.borrowerId,
+                    row.dataset.item,
+                    row.dataset.isbn,
+                    row.cells[3].innerText,
+                    row.cells[4].innerText
+                ])
+            ];
+            const csv = rowsForExport.map((row) => row.map((value) => (
+                `"${value.replace(/"/g, '""')}"`
+            )).join(",")).join("\r\n");
+            const downloadUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+            const downloadLink = document.createElement("a");
+            downloadLink.href = downloadUrl;
+            downloadLink.download = "cec-circulation-report.csv";
+            document.body.append(downloadLink);
+            downloadLink.click();
+            downloadLink.remove();
+            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+            actionMessage.textContent = "The circulation sample report has been exported.";
+        });
+
+        const circulationModal = document.querySelector("#circulationModal");
+        const circulationDialog = circulationModal.querySelector(".circulation-dialog");
+        const openCirculation = document.querySelector("#openCirculation");
+        const closeCirculation = document.querySelector("#closeCirculation");
+        const addBookModal = document.querySelector("#addBookModal");
+        const addBookDialog = addBookModal.querySelector(".circulation-dialog");
+        const openAddBook = document.querySelector("#openAddBook");
+        const closeAddBook = document.querySelector("#closeAddBook");
+        const cancelAddBook = document.querySelector("#cancelAddBook");
+        const addBookForm = document.querySelector("#addBookForm");
+        const addBookSuccess = document.querySelector("#addBookSuccess");
+        const duplicateIsbnPrompt = document.querySelector("#duplicateIsbnPrompt");
+        const unsavedBookPrompt = document.querySelector("#unsavedBookPrompt");
+        const newBookCover = document.querySelector("#newBookCover");
+        const newBookCoverName = document.querySelector("#newBookCoverName");
+        const issueTab = document.querySelector("#issueTab");
+        const returnTab = document.querySelector("#returnTab");
+        const issuePanel = document.querySelector("#issuePanel");
+        const returnPanel = document.querySelector("#returnPanel");
+        const issueStudentSearch = document.querySelector("#issueStudentSearch");
+        const issueBookSearch = document.querySelector("#issueBookSearch");
+        const issueDueDate = document.querySelector("#issueDueDate");
+        const issueBorrowDate = document.querySelector("#issueBorrowDate");
+        const issueSummary = document.querySelector("#issueSummary");
+        const issueMessage = document.querySelector("#issueMessage");
+        const confirmIssue = document.querySelector("#confirmIssue");
+        const returnSearch = document.querySelector("#returnSearch");
+        const returnLoanList = document.querySelector("#returnLoanList");
+        const returnOptions = document.querySelector("#returnOptions");
+        const returnFine = document.querySelector("#returnFine");
+        const returnMessage = document.querySelector("#returnMessage");
+        const confirmReturn = document.querySelector("#confirmReturn");
+        const totalBooksValue = document.querySelector("#totalBooksCount");
+        const availableBooksValue = document.querySelector("#availableBooksCount");
+        const activeLoansValue = document.querySelector(".admin-stat-grid .admin-stat-card:nth-child(2) .admin-stat-value");
+        const overdueReturnsValue = document.querySelector(".admin-stat-grid .admin-stat-card:nth-child(3) .admin-stat-value");
+        let lastCirculationFocus = null;
+        let lastAddBookFocus = null;
+        let pendingDuplicateIsbn = null;
+        let pendingAddBookSaveMode = "close";
+        let newBookSequence = 0;
+        let selectedIssueStudent = null;
+        let selectedIssueBook = null;
+        let selectedReturnStudent = null;
+        let selectedReturnLoan = null;
+        let circulationTransactionSequence = 0;
+        let totalBookCount = Number(totalBooksValue.textContent.replace(/,/g, ""));
+        let availableBookCount = Number(availableBooksValue.textContent.replace(/,/g, ""));
+        let activeLoanCount = Number(activeLoansValue.textContent.replace(/,/g, ""));
+        let overdueReturnCount = Number(overdueReturnsValue.textContent.replace(/,/g, ""));
+
+        // Demo records stay in this page only. A production server must authorize every circulation action,
+        // re-check account and inventory rules, and persist the transaction and loan records.
+        const sampleBooks = [
+            { id: "history", title: "Philippine History & Culture", author: "A. Reader", isbn: "9780000000001", accession: "CEC-ACC-001", available: true },
+            { id: "python", title: "Introduction to Python Programming", author: "S. Coder", isbn: "9780000000002", accession: "CEC-ACC-002", available: false },
+            { id: "engineering", title: "Fundamentals of Engineering", author: "D. Reyes", isbn: "9780000000003", accession: "CEC-ACC-003", available: false },
+            { id: "literature", title: "World Literature & Composition", author: "A. Cruz", isbn: "9780000000004", accession: "CEC-ACC-004", available: false },
+            { id: "data-structures", title: "Data Structures & Algorithms", author: "T. Nguyen", isbn: "9780000000005", accession: "CEC-ACC-005", available: false },
+            { id: "biology", title: "Foundations of Biology", author: "J. Lim", isbn: "9780000000006", accession: "CEC-ACC-006", available: true },
+            { id: "databases", title: "Database Systems Essentials", author: "M. Tan", isbn: "9780000000007", accession: "CEC-ACC-007", available: false },
+            { id: "web-development", title: "Web Development Principles", author: "L. Garcia", isbn: "9780000000008", accession: "CEC-ACC-008", available: false },
+            { id: "networking", title: "Computer Networking Basics", author: "R. Dizon", isbn: "9780000000009", accession: "CEC-ACC-009", available: false }
+        ];
+        const sampleStudents = [
+            { id: "2022-0145", name: "Mark Joshua Santos", course: "BS Information Technology", active: true, unpaidFines: 0, loans: [] },
+            { id: "2023-0892", name: "Sofia Marie Lim", course: "BA Communication", active: true, unpaidFines: 0, loans: [] },
+            { id: "2021-0561", name: "David Reyes", course: "BS Engineering", active: true, unpaidFines: 0, loans: [] },
+            { id: "2022-0312", name: "Angela Cruz", course: "BA Literature", active: true, unpaidFines: 25, loans: [] },
+            { id: "2022-0481", name: "Kyle Santos", course: "BS Information Technology", active: true, unpaidFines: 0, loans: [] },
+            { id: "2020-0100", name: "Jordan Lee", course: "BS Computer Science", active: true, unpaidFines: 0, loans: [] },
+            { id: "2024-0999", name: "Inactive Demo Student", course: "BS Information Technology", active: false, unpaidFines: 0, loans: [] }
+        ];
+
+        const reservationStorageKey = "cec-library-admin-reservations";
+        const reservationTypes = ["Book Hold", "Study Room"];
+        const reservationStatuses = ["Pending", "Approved", "Declined", "Completed", "Cancelled"];
+        const validReservationTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+        const sampleReservations = [
+            {
+                reference: "CEC-RES-1001", studentId: "2022-0481", studentName: "Kyle Santos",
+                type: "Study Room", item: "Room 204", date: dateOffset(2),
+                startTime: "09:00", endTime: "10:00", status: "Pending", purpose: "Group project"
+            },
+            {
+                reference: "CEC-RES-1002", studentId: "2022-0145", studentName: "Mark Joshua Santos",
+                type: "Book Hold", item: "Philippine History & Culture", date: dateOffset(1),
+                startTime: "11:00", endTime: "11:00", status: "Pending", purpose: ""
+            },
+            {
+                reference: "CEC-RES-1003", studentId: "2020-0100", studentName: "Jordan Lee",
+                type: "Study Room", item: "Room 204", date: dateOffset(2),
+                startTime: "09:30", endTime: "10:30", status: "Pending", purpose: "Study session"
+            },
+            {
+                reference: "CEC-RES-1004", studentId: "2023-0892", studentName: "Sofia Marie Lim",
+                type: "Book Hold", item: "Introduction to Python Programming", date: dateOffset(1),
+                startTime: "12:00", endTime: "12:00", status: "Pending", purpose: ""
+            },
+            {
+                reference: "CEC-RES-1005", studentId: "2021-0561", studentName: "David Reyes",
+                type: "Study Room", item: "Room 205", date: dateOffset(1),
+                startTime: "10:00", endTime: "11:00", status: "Approved", purpose: "Team meeting"
+            },
+            {
+                reference: "CEC-RES-1006", studentId: "2022-0312", studentName: "Angela Cruz",
+                type: "Book Hold", item: "World Literature & Composition", date: dateOffset(0),
+                startTime: "13:00", endTime: "13:00", status: "Declined", purpose: "",
+                declineReason: "No available copy at this time."
+            },
+            {
+                reference: "CEC-RES-1007", studentId: "2020-0100", studentName: "Jordan Lee",
+                type: "Study Room", item: "Room 205", date: dateOffset(-2),
+                startTime: "13:00", endTime: "14:00", status: "Completed", purpose: "Quiet study"
+            }
+        ];
+
+        function parseReservationRecords(serialized) {
+            const parsed = JSON.parse(serialized);
+            if (!Array.isArray(parsed)) {
+                throw new Error("The sample reservation data must be a list.");
+            }
+            const seenReferences = new Set();
+            const hasInvalidRecord = parsed.some((reservation) => {
+                if (
+                    !reservation
+                    || typeof reservation.reference !== "string"
+                    || !reservation.reference.trim()
+                    || typeof reservation.studentId !== "string"
+                    || typeof reservation.studentName !== "string"
+                    || !reservationTypes.includes(reservation.type)
+                    || typeof reservation.item !== "string"
+                    || !reservation.item.trim()
+                    || typeof reservation.date !== "string"
+                    || localDateString(new Date(`${reservation.date}T12:00:00`)) !== reservation.date
+                    || !validReservationTime.test(reservation.startTime)
+                    || !validReservationTime.test(reservation.endTime)
+                    || !reservationStatuses.includes(reservation.status)
+                    || seenReferences.has(reservation.reference)
+                ) {
+                    return true;
+                }
+                seenReferences.add(reservation.reference);
+                return false;
+            });
+            if (hasInvalidRecord) {
+                throw new Error("The sample reservation data contains an invalid or duplicate record.");
+            }
+            return parsed;
+        }
+
+        const storedReservationRecords = window.localStorage.getItem(reservationStorageKey);
+        let reservationRecords = storedReservationRecords === null
+            ? sampleReservations
+            : parseReservationRecords(storedReservationRecords);
+        let addedSampleReservation = storedReservationRecords === null;
+        sampleReservations.forEach((sampleReservation) => {
+            if (reservationRecords.some((reservation) => reservation.reference === sampleReservation.reference)) return;
+            reservationRecords.push(sampleReservation);
+            addedSampleReservation = true;
+        });
+        if (addedSampleReservation) {
+            window.localStorage.setItem(reservationStorageKey, JSON.stringify(reservationRecords));
+        }
+
+        const reservationRows = document.querySelector("#adminReservationsRows");
+        const reservationPanel = document.querySelector("#adminReservationsPanel");
+        const reservationEmpty = document.querySelector("#adminReservationsEmpty");
+        const reservationFilterButtons = [...document.querySelectorAll("[data-reservation-filter]")];
+        const pendingReservationCount = document.querySelector("#pendingReservationCount");
+        const pendingReservationAlertCount = document.querySelector("#pendingReservationAlertCount");
+        const pendingReservationAlertText = document.querySelector("#pendingReservationAlertText");
+        const reservationDialogModal = document.querySelector("#reservationDialogModal");
+        const reservationDialog = reservationDialogModal.querySelector(".circulation-dialog");
+        const reservationDialogTitle = document.querySelector("#reservationDialogTitle");
+        const reservationDialogSubtitle = document.querySelector("#reservationDialogSubtitle");
+        const reservationDialogContent = document.querySelector("#reservationDialogContent");
+        const reservationReasonField = document.querySelector("#reservationReasonField");
+        const reservationDeclineReason = document.querySelector("#reservationDeclineReason");
+        const reservationDialogMessage = document.querySelector("#reservationDialogMessage");
+        const confirmReservationDialog = document.querySelector("#confirmReservationDialog");
+        const cancelReservationDialog = document.querySelector("#cancelReservationDialog");
+        const adminNotificationBadge = document.querySelector("#adminNotificationBadge");
+        const adminNotificationList = document.querySelector("#adminNotificationList");
+        const adminNotificationEmpty = document.querySelector("#adminNotificationEmpty");
+        const adminMarkAllRead = document.querySelector("#adminMarkAllRead");
+        const renewalRequestPrefix = "cec-library-renewal-requests:";
+        const printScanRequestPrefix = "cec-library-print-scan-requests:";
+        let activeReservationFilter = "all";
+        let reservationSearchQuery = "";
+        let activeReservationDialogRecord = null;
+        let activeReservationDialogMode = "view";
+        function updatePendingReservationCount() {
+            const count = reservationRecords.filter((reservation) => reservation.status === "Pending").length;
+            pendingReservationCount.textContent = String(count);
+            pendingReservationAlertCount.textContent = String(count);
+            pendingReservationAlertText.textContent = `${count} ${count === 1 ? "approval" : "approvals"} to review`;
+        }
+        updatePendingReservationCount();
+
+        function collectExternalStudentRequests() {
+            const requests = [];
+            Object.keys(window.localStorage).forEach((storageKey) => {
+                const isRenewal = storageKey.startsWith(renewalRequestPrefix);
+                const isPrintScan = storageKey.startsWith(printScanRequestPrefix);
+                if (!isRenewal && !isPrintScan) return;
+                const serialized = window.localStorage.getItem(storageKey);
+                if (serialized === null) return;
+                const storedRequests = JSON.parse(serialized);
+                if (!Array.isArray(storedRequests)) {
+                    throw new Error("The shared student request data must be a list.");
+                }
+                const keyStudentId = decodeURIComponent(
+                    storageKey.slice((isRenewal ? renewalRequestPrefix : printScanRequestPrefix).length)
+                );
+                storedRequests.forEach((request) => {
+                    if (!request || request.status !== "Pending") return;
+                    const studentId = request.studentId || keyStudentId;
+                    const student = sampleStudents.find((item) => item.id.toLowerCase() === String(studentId).toLowerCase());
+                    const requestType = request.type === "Renewal"
+                        ? "Renewal"
+                        : `${request.type} Request`;
+                    const detailParts = request.type === "Renewal"
+                        ? (request.books || []).map((book) => (
+                            `${book.title} • Current due ${book.currentDueDate} • New due ${book.newDueDate}`
+                        ))
+                        : (request.details || []).map(([label, value]) => `${label}: ${value}`);
+                    const timestamp = request.createdAt || request.date;
+                    const timeDate = new Date(timestamp || Date.now());
+                    requests.push({
+                        source: "workflow",
+                        storageKey,
+                        reference: request.reference,
+                        studentId,
+                        studentName: request.studentName || (student && student.name) || studentId,
+                        requestType,
+                        detail: detailParts.join(" • ") || request.detail || `${requestType} request`,
+                        time: Number.isNaN(timeDate.getTime()) ? "Recently" : timeDate.toLocaleString(),
+                        rawRequest: request,
+                    });
+                });
+            });
+            return requests;
+        }
+
+        function collectAdminNotifications() {
+            const reservationRequests = reservationRecords
+                .filter((reservation) => reservation.status === "Pending")
+                .map((reservation) => ({
+                    source: "reservation",
+                    reference: reservation.reference,
+                    studentId: reservation.studentId,
+                    studentName: reservation.studentName,
+                    requestType: reservation.type === "Study Room" ? "Study Room Reservation" : "Book Hold",
+                    detail: reservation.type === "Study Room"
+                        ? `${reservation.item} • ${formatDate(reservation.date)} • ${formatReservationTime(reservation.startTime)}–${formatReservationTime(reservation.endTime)}${reservation.purpose ? ` • ${reservation.purpose}` : ""}`
+                        : `${reservation.item}${reservation.purpose ? ` • ${reservation.purpose}` : ""}`,
+                    time: reservation.createdAt
+                        ? new Date(reservation.createdAt).toLocaleString()
+                        : `${formatDate(reservation.date)} • ${formatReservationTime(reservation.startTime)}`,
+                    unread: reservation.adminRead !== true,
+                    record: reservation,
+                }));
+            return [...reservationRequests, ...collectExternalStudentRequests()];
+        }
+
+        function renderAdminNotifications() {
+            const requests = collectAdminNotifications();
+            const unreadCount = requests.filter((request) => (
+                request.unread === undefined
+                    ? request.rawRequest.adminRead !== true
+                    : request.unread
+            )).length;
+            adminNotificationBadge.textContent = String(unreadCount);
+            adminNotificationBadge.hidden = unreadCount === 0;
+            adminNotificationsButton.setAttribute(
+                "aria-label",
+                unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"
+            );
+            adminNotificationList.replaceChildren();
+            requests.forEach((request) => {
+                const item = document.createElement("li");
+                const card = document.createElement("article");
+                card.className = "admin-notification-item";
+                const top = document.createElement("div");
+                top.className = "admin-notification-top";
+                const student = document.createElement("strong");
+                student.textContent = `${request.studentName} (${request.studentId})`;
+                const time = document.createElement("small");
+                time.textContent = request.time;
+                top.append(student, time);
+                const type = document.createElement("strong");
+                type.className = "admin-notification-status";
+                type.textContent = request.requestType;
+                const detail = document.createElement("p");
+                detail.className = "admin-notification-detail";
+                detail.textContent = request.detail;
+                const actions = document.createElement("div");
+                actions.className = "admin-notification-actions";
+                const approve = document.createElement("button");
+                approve.type = "button";
+                approve.className = "admin-notification-approve";
+                approve.dataset.adminRequestAction = "approve";
+                approve.dataset.adminRequestSource = request.source;
+                approve.dataset.adminRequestReference = request.reference;
+                if (request.storageKey) approve.dataset.adminRequestStorageKey = request.storageKey;
+                approve.textContent = "Approve";
+                const decline = document.createElement("button");
+                decline.type = "button";
+                decline.dataset.adminRequestAction = "decline";
+                decline.dataset.adminRequestSource = request.source;
+                decline.dataset.adminRequestReference = request.reference;
+                if (request.storageKey) decline.dataset.adminRequestStorageKey = request.storageKey;
+                decline.textContent = "Decline";
+                actions.append(approve, decline);
+                card.append(top, type, detail, actions);
+                item.append(card);
+                adminNotificationList.append(item);
+            });
+            adminNotificationList.hidden = requests.length === 0;
+            adminNotificationEmpty.hidden = requests.length > 0;
+        }
+
+        function updateExternalStudentRequest(storageKey, reference, action) {
+            const storedRequests = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+            if (!Array.isArray(storedRequests)) throw new Error("The shared student request data must be a list.");
+            const request = storedRequests.find((item) => item.reference === reference);
+            if (!request || request.status !== "Pending") return;
+            // A production server must authorize this response, persist it, and notify only the owning student.
+            let reason = "";
+            if (action === "decline") {
+                reason = window.prompt("Enter a reason for declining this request:") || "";
+                if (!reason.trim()) {
+                    actionMessage.textContent = "A reason is required to decline this request.";
+                    return;
+                }
+                if (!window.confirm(`Decline request ${reference}?`)) return;
+                request.status = "Declined";
+                request.declineReason = reason.trim();
+            } else {
+                request.status = request.type === "Print" || request.type === "Scan"
+                    ? "Ready for Pickup"
+                    : "Approved";
+            }
+            request.adminRead = true;
+            request.studentRead = false;
+            request.respondedAt = new Date().toISOString();
+            window.localStorage.setItem(storageKey, JSON.stringify(storedRequests));
+            if (action === "approve" && request.type === "Renewal") {
+                recordRenewalTransactions(request);
+            }
+            actionMessage.textContent = `${reference} ${request.status.toLowerCase()}.`;
+            renderAdminNotifications();
+        }
+
+        adminNotificationList.addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-admin-request-action]");
+            if (!button) return;
+            const action = button.dataset.adminRequestAction;
+            if (button.dataset.adminRequestSource === "reservation") {
+                const reservation = reservationRecords.find((record) => (
+                    record.reference === button.dataset.adminRequestReference
+                ));
+                if (!reservation || reservation.status !== "Pending") return;
+                if (action === "approve") approveReservation(reservation);
+                else openReservationDialog(reservation, "decline");
+                renderAdminNotifications();
+                return;
+            }
+            updateExternalStudentRequest(
+                button.dataset.adminRequestStorageKey,
+                button.dataset.adminRequestReference,
+                action
+            );
+        });
+
+        adminMarkAllRead.addEventListener("click", () => {
+            let reservationChanged = false;
+            reservationRecords.forEach((reservation) => {
+                if (reservation.status === "Pending") {
+                    reservation.adminRead = true;
+                    reservationChanged = true;
+                }
+            });
+            if (reservationChanged) {
+                window.localStorage.setItem(reservationStorageKey, JSON.stringify(reservationRecords));
+            }
+            Object.keys(window.localStorage).forEach((storageKey) => {
+                if (!storageKey.startsWith(renewalRequestPrefix) && !storageKey.startsWith(printScanRequestPrefix)) return;
+                const storedRequests = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+                if (!Array.isArray(storedRequests)) throw new Error("The shared student request data must be a list.");
+                let changed = false;
+                storedRequests.forEach((request) => {
+                    if (request.status === "Pending" && request.adminRead !== true) {
+                        request.adminRead = true;
+                        changed = true;
+                    }
+                });
+                if (changed) window.localStorage.setItem(storageKey, JSON.stringify(storedRequests));
+            });
+            renderAdminNotifications();
+        });
+        renderAdminNotifications();
+
+        function formatReservationTime(timeValue) {
+            const [hour, minute] = timeValue.split(":").map(Number);
+            return new Date(2000, 0, 1, hour, minute).toLocaleTimeString("en-PH", {
+                hour: "numeric", minute: "2-digit"
+            });
+        }
+
+        function reservationDateTime(reservation) {
+            const date = formatDate(reservation.date);
+            const start = formatReservationTime(reservation.startTime);
+            if (reservation.type === "Study Room" && reservation.startTime !== reservation.endTime) {
+                return `${date} • ${start}–${formatReservationTime(reservation.endTime)}`;
+            }
+            return `${date} • ${start}`;
+        }
+
+        function statusClassName(status) {
+            return `reservation-status reservation-status-${status.toLowerCase()}`;
+        }
+
+        function makeReservationCell(row, value, detail) {
+            const cell = document.createElement("td");
+            if (detail) {
+                const strong = document.createElement("strong");
+                strong.textContent = value;
+                const small = document.createElement("small");
+                small.textContent = detail;
+                cell.append(strong, small);
+            } else {
+                cell.textContent = value;
+            }
+            row.append(cell);
+            return cell;
+        }
+
+        function appendReservationAction(parent, reservation, action, label, className) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.reservationAction = action;
+            button.dataset.reservationReference = reservation.reference;
+            button.textContent = label;
+            if (className) button.className = className;
+            parent.append(button);
+        }
+
+        function renderReservationRows() {
+            const query = reservationSearchQuery.trim().toLowerCase();
+            const filtered = reservationRecords.filter((reservation) => {
+                const matchesSubfilter = activeReservationFilter === "all"
+                    || reservation.status === activeReservationFilter
+                    || reservation.type === activeReservationFilter;
+                const searchable = [
+                    reservation.reference,
+                    reservation.studentName,
+                    reservation.studentId,
+                    reservation.type,
+                    reservation.item,
+                    reservation.date,
+                    reservationDateTime(reservation),
+                    reservation.status
+                ].join(" ").toLowerCase();
+                return matchesSubfilter && searchable.includes(query);
+            });
+            reservationRows.replaceChildren();
+            filtered.forEach((reservation) => {
+                const row = document.createElement("tr");
+                row.dataset.reservationReference = reservation.reference;
+                makeReservationCell(row, reservation.reference);
+                makeReservationCell(row, reservation.studentName, reservation.studentId);
+                makeReservationCell(row, reservation.type);
+                makeReservationCell(row, reservation.item);
+                makeReservationCell(row, reservationDateTime(reservation));
+                const statusCell = document.createElement("td");
+                const status = document.createElement("span");
+                status.className = statusClassName(reservation.status);
+                status.textContent = reservation.status;
+                statusCell.append(status);
+                row.append(statusCell);
+                const actionsCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "reservation-actions";
+                appendReservationAction(actions, reservation, "view", "View");
+                if (reservation.status === "Pending") {
+                    appendReservationAction(actions, reservation, "approve", "Approve", "reservation-approve");
+                    appendReservationAction(actions, reservation, "decline", "Decline", "reservation-decline");
+                } else if (reservation.status === "Approved") {
+                    appendReservationAction(actions, reservation, "complete", "Mark as Completed");
+                    appendReservationAction(actions, reservation, "cancel", "Cancel", "reservation-decline");
+                }
+                actionsCell.append(actions);
+                row.append(actionsCell);
+                reservationRows.append(row);
+            });
+            reservationEmpty.hidden = filtered.length > 0;
+            updatePendingReservationCount();
+            actionMessage.textContent = filtered.length
+                ? `Showing ${filtered.length} reservation${filtered.length === 1 ? "" : "s"}.`
+                : "";
+        }
+
+        function saveReservationRecords() {
+            // A production server must authorize the admin, re-check conflicts and stock, persist the change, and notify the student.
+            window.localStorage.setItem(reservationStorageKey, JSON.stringify(reservationRecords));
+            renderReservationRows();
+            renderAdminNotifications();
+        }
+
+        function addReservationDetail(details, label, value) {
+            const term = document.createElement("dt");
+            term.textContent = label;
+            const description = document.createElement("dd");
+            description.textContent = value || "—";
+            details.append(term, description);
+        }
+
+        function openReservationDialog(reservation, mode) {
+            activeReservationDialogRecord = reservation;
+            activeReservationDialogMode = mode;
+            reservationDialogTitle.textContent = mode === "decline" ? "Decline Reservation" : "Reservation Details";
+            reservationDialogSubtitle.textContent = mode === "decline"
+                ? "Review the reservation and enter a reason before confirming."
+                : "Full details for this sample reservation.";
+            reservationDialogContent.replaceChildren();
+            const details = document.createElement("dl");
+            details.className = "reservation-details-list";
+            addReservationDetail(details, "Reference No.", reservation.reference);
+            addReservationDetail(details, "Student", `${reservation.studentName} (${reservation.studentId})`);
+            addReservationDetail(details, "Type", reservation.type);
+            addReservationDetail(details, "Item", reservation.item);
+            addReservationDetail(details, "Date and Time", reservationDateTime(reservation));
+            addReservationDetail(details, "Status", reservation.status);
+            addReservationDetail(details, "Purpose", reservation.purpose);
+            if (reservation.declineReason) addReservationDetail(details, "Decline Reason", reservation.declineReason);
+            reservationDialogContent.append(details);
+            reservationReasonField.hidden = mode !== "decline";
+            reservationDeclineReason.value = "";
+            reservationDialogMessage.textContent = "";
+            confirmReservationDialog.hidden = mode !== "decline";
+            cancelReservationDialog.textContent = mode === "decline" ? "Cancel" : "Close";
+            reservationDialogModal.hidden = false;
+            reservationDialog.focus();
+            if (mode === "decline") reservationDeclineReason.focus();
+        }
+
+        function closeReservationDialog() {
+            reservationDialogModal.hidden = true;
+            activeReservationDialogRecord = null;
+            searchInput.focus();
+        }
+
+        function availableCopiesFor(book) {
+            const stock = Number.isInteger(book.availableCopies)
+                ? book.availableCopies
+                : (book.available ? 1 : 0);
+            const approvedHolds = reservationRecords.filter((reservation) => (
+                reservation.type === "Book Hold"
+                && reservation.status === "Approved"
+                && reservation.item.toLowerCase() === book.title.toLowerCase()
+            )).length;
+            return Math.max(0, stock - approvedHolds);
+        }
+
+        function approveReservation(reservation) {
+            if (reservation.type === "Study Room") {
+                const [startHour, startMinute] = reservation.startTime.split(":").map(Number);
+                const [endHour, endMinute] = reservation.endTime.split(":").map(Number);
+                const start = startHour * 60 + startMinute;
+                const end = endHour * 60 + endMinute;
+                const conflict = reservationRecords.some((existing) => {
+                    if (
+                        existing.reference === reservation.reference
+                        || existing.status !== "Approved"
+                        || existing.type !== "Study Room"
+                        || existing.item !== reservation.item
+                        || existing.date !== reservation.date
+                    ) {
+                        return false;
+                    }
+                    const [existingStartHour, existingStartMinute] = existing.startTime.split(":").map(Number);
+                    const [existingEndHour, existingEndMinute] = existing.endTime.split(":").map(Number);
+                    const existingStart = existingStartHour * 60 + existingStartMinute;
+                    const existingEnd = existingEndHour * 60 + existingEndMinute;
+                    return start < existingEnd && existingStart < end;
+                });
+                if (conflict) {
+                    actionMessage.textContent = "This room already has an approved booking during that time.";
+                    return;
+                }
+            } else {
+                const book = sampleBooks.find((candidate) => (
+                    candidate.title.toLowerCase() === reservation.item.toLowerCase()
+                ));
+                if (!book || availableCopiesFor(book) < 1) {
+                    actionMessage.textContent = "This book hold cannot be approved because no copy is available.";
+                    return;
+                }
+            }
+            reservation.status = "Approved";
+            reservation.adminRead = true;
+            reservation.studentRead = false;
+            reservation.respondedAt = new Date().toISOString();
+            saveReservationRecords();
+            actionMessage.textContent = `${reservation.reference} approved.`;
+        }
+
+        reservationFilterButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                activeReservationFilter = button.dataset.reservationFilter;
+                reservationFilterButtons.forEach((filterButton) => {
+                    const selected = filterButton === button;
+                    filterButton.classList.toggle("is-active", selected);
+                    filterButton.setAttribute("aria-pressed", String(selected));
+                });
+                renderReservationRows();
+            });
+        });
+
+        window.addEventListener("admin-reservations-search", (event) => {
+            reservationSearchQuery = event.detail.query;
+            renderReservationRows();
+        });
+        window.addEventListener("storage", (event) => {
+            if (event.key === reservationStorageKey) {
+                reservationRecords = event.newValue === null
+                    ? []
+                    : parseReservationRecords(event.newValue);
+                updatePendingReservationCount();
+                if (!reservationPanel.hidden) renderReservationRows();
+                renderAdminNotifications();
+                return;
+            }
+            if (
+                event.key === null
+                || (event.key && (
+                    event.key.startsWith(renewalRequestPrefix)
+                    || event.key.startsWith(printScanRequestPrefix)
+                ))
+            ) renderAdminNotifications();
+        });
+
+        reservationRows.addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-reservation-action]");
+            if (!button) return;
+            const reservation = reservationRecords.find((record) => (
+                record.reference === button.dataset.reservationReference
+            ));
+            if (!reservation) return;
+            const action = button.dataset.reservationAction;
+            if (action === "view") {
+                openReservationDialog(reservation, "view");
+            } else if (action === "approve") {
+                approveReservation(reservation);
+            } else if (action === "decline") {
+                openReservationDialog(reservation, "decline");
+            } else if (action === "complete" && reservation.status === "Approved") {
+                reservation.status = "Completed";
+                saveReservationRecords();
+                actionMessage.textContent = `${reservation.reference} marked as completed.`;
+            } else if (
+                action === "cancel"
+                && reservation.status === "Approved"
+                && window.confirm(`Cancel reservation ${reservation.reference}?`)
+            ) {
+                reservation.status = "Cancelled";
+                saveReservationRecords();
+                actionMessage.textContent = `${reservation.reference} cancelled.`;
+            }
+        });
+
+        confirmReservationDialog.addEventListener("click", () => {
+            if (activeReservationDialogMode !== "decline" || !activeReservationDialogRecord) return;
+            const reason = reservationDeclineReason.value.trim();
+            if (!reason) {
+                reservationDialogMessage.textContent = "A reason is required to decline this reservation.";
+                reservationDeclineReason.focus();
+                return;
+            }
+            if (!window.confirm(`Decline reservation ${activeReservationDialogRecord.reference}?`)) return;
+            activeReservationDialogRecord.status = "Declined";
+            activeReservationDialogRecord.declineReason = reason;
+            activeReservationDialogRecord.adminRead = true;
+            activeReservationDialogRecord.studentRead = false;
+            activeReservationDialogRecord.respondedAt = new Date().toISOString();
+            const reference = activeReservationDialogRecord.reference;
+            closeReservationDialog();
+            saveReservationRecords();
+            actionMessage.textContent = `${reference} declined.`;
+        });
+        document.querySelector("#closeReservationDialog").addEventListener("click", closeReservationDialog);
+        cancelReservationDialog.addEventListener("click", closeReservationDialog);
+        reservationDialogModal.addEventListener("click", (event) => {
+            if (event.target === reservationDialogModal) closeReservationDialog();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !reservationDialogModal.hidden) closeReservationDialog();
+        });
+
+        function localDateString(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function dateOffset(days) {
+            const date = new Date();
+            date.setHours(12, 0, 0, 0);
+            date.setDate(date.getDate() + days);
+            return localDateString(date);
+        }
+
+        function daysOverdue(dueDate) {
+            const today = new Date();
+            const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+            const due = new Date(`${dueDate}T00:00:00`);
+            const dueUtc = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate());
+            return Math.max(0, Math.floor((todayUtc - dueUtc) / 86400000));
+        }
+
+        function formatDate(dateString) {
+            return new Date(`${dateString}T12:00:00`).toLocaleDateString("en-PH", {
+                year: "numeric", month: "short", day: "numeric"
+            });
+        }
+
+        function findStudent(query) {
+            const normalized = query.trim().toLowerCase();
+            return sampleStudents.find((student) => (
+                student.id.toLowerCase() === normalized || student.name.toLowerCase() === normalized
+            )) || null;
+        }
+
+        function findBook(query) {
+            const normalized = query.trim().toLowerCase();
+            return sampleBooks.find((book) => (
+                [book.title, book.isbn, ...(book.accessions || [book.accession])]
+                    .some((value) => value && value.toLowerCase() === normalized)
+            )) || null;
+        }
+
+        function loanBook(loan) {
+            return sampleBooks.find((book) => book.id === loan.bookId);
+        }
+
+        function refreshSearchOptions() {
+            const studentOptions = document.querySelector("#circulationStudentOptions");
+            const bookOptions = document.querySelector("#circulationBookOptions");
+            const returnOptionsList = document.querySelector("#circulationReturnOptions");
+            studentOptions.replaceChildren();
+            bookOptions.replaceChildren();
+            returnOptionsList.replaceChildren();
+            sampleStudents.forEach((student) => {
+                [student.id, student.name].forEach((value) => {
+                    const option = document.createElement("option");
+                    option.value = value;
+                    studentOptions.append(option);
+                });
+            });
+            sampleBooks.forEach((book) => {
+                [book.title, book.isbn, ...(book.accessions || [book.accession])].forEach((value) => {
+                    if (!value) return;
+                    const option = document.createElement("option");
+                    option.value = value;
+                    bookOptions.append(option);
+                });
+            });
+            sampleStudents.forEach((student) => {
+                if (student.loans.length) {
+                    const option = document.createElement("option");
+                    option.value = student.id;
+                    returnOptionsList.append(option);
+                }
+                student.loans.forEach((loan) => {
+                    const book = loanBook(loan);
+                    if (book) {
+                        const option = document.createElement("option");
+                        option.value = book.accession;
+                        returnOptionsList.append(option);
+                    }
+                });
+            });
+        }
+
+        function renderStudentLoans(student) {
+            if (!student.loans.length) return "No books currently on loan.";
+            const list = document.createElement("ul");
+            list.style.margin = "5px 0 0";
+            list.style.paddingLeft = "18px";
+            student.loans.forEach((loan) => {
+                const book = loanBook(loan);
+                if (!book) return;
+                const item = document.createElement("li");
+                item.textContent = `${book.title} — due ${formatDate(loan.dueDate)}`;
+                list.append(item);
+            });
+            return list;
+        }
+
+        function renderStudentDetails(element, student) {
+            element.replaceChildren();
+            if (!student) {
+                element.textContent = "No exact sample student match. Choose a student ID or full name from the suggestions.";
+                return;
+            }
+            const title = document.createElement("strong");
+            title.textContent = `${student.name} (${student.id})`;
+            const details = document.createElement("p");
+            details.textContent = `Course: ${student.course} · Account: ${student.active ? "Active" : "Inactive"} · Books on loan: ${student.loans.length} · Unpaid fines: ₱${student.unpaidFines.toFixed(2)}`;
+            const loanHeading = document.createElement("p");
+            loanHeading.textContent = "Borrowed books:";
+            element.append(title, details, loanHeading, renderStudentLoans(student));
+        }
+
+        function updateBookCounts() {
+            totalBooksValue.textContent = totalBookCount.toLocaleString("en-US");
+            availableBooksValue.textContent = availableBookCount.toLocaleString("en-US");
+        }
+
+        function setCirculationTab(tab) {
+            const issueSelected = tab === "issue";
+            issueTab.setAttribute("aria-selected", String(issueSelected));
+            issueTab.tabIndex = issueSelected ? 0 : -1;
+            returnTab.setAttribute("aria-selected", String(!issueSelected));
+            returnTab.tabIndex = issueSelected ? -1 : 0;
+            issuePanel.hidden = !issueSelected;
+            returnPanel.hidden = issueSelected;
+            (issueSelected ? issueTab : returnTab).focus();
+        }
+
+        function openCirculationDialog() {
+            lastCirculationFocus = document.activeElement;
+            circulationModal.hidden = false;
+            document.body.style.overflow = "hidden";
+            refreshSearchOptions();
+            issueBorrowDate.value = localDateString(new Date());
+            if (!issueDueDate.value || issueDueDate.dataset.defaulted !== "true") {
+                issueDueDate.value = dateOffset(7);
+                issueDueDate.dataset.defaulted = "true";
+            }
+            circulationDialog.focus();
+            updateIssueSummary();
+        }
+
+        function closeCirculationDialog() {
+            circulationModal.hidden = true;
+            document.body.style.overflow = "";
+            if (lastCirculationFocus && typeof lastCirculationFocus.focus === "function") lastCirculationFocus.focus();
+        }
+
+        function updateIssueSummary() {
+            selectedIssueStudent = findStudent(issueStudentSearch.value);
+            selectedIssueBook = findBook(issueBookSearch.value);
+            renderStudentDetails(document.querySelector("#issueStudentDetails"), selectedIssueStudent);
+            const bookDetails = document.querySelector("#issueBookDetails");
+            bookDetails.replaceChildren();
+            if (selectedIssueBook) {
+                const title = document.createElement("strong");
+                title.textContent = selectedIssueBook.title;
+                const detail = document.createElement("p");
+                detail.textContent = `${selectedIssueBook.isbn || "No ISBN"} · Accession: ${(selectedIssueBook.accessions || [selectedIssueBook.accession]).join(", ")} · ${selectedIssueBook.availableCopies} available of ${selectedIssueBook.copiesTotal} copies`;
+                bookDetails.append(title, detail);
+            } else {
+                bookDetails.textContent = "No exact sample book match. Search by title, ISBN, or accession number.";
+            }
+
+            const reasons = [];
+            if (!selectedIssueStudent) reasons.push("Choose an exact student ID or full name.");
+            if (selectedIssueStudent && !selectedIssueStudent.active) reasons.push("The student account is inactive.");
+            if (selectedIssueStudent && selectedIssueStudent.loans.some((loan) => daysOverdue(loan.dueDate) > 0)) reasons.push("The student has overdue books.");
+            if (selectedIssueStudent && selectedIssueStudent.loans.length >= 3) reasons.push("The student already has 3 books on loan.");
+            if (!selectedIssueBook) reasons.push("Choose an exact book title, ISBN, or accession number.");
+            if (selectedIssueBook && selectedIssueBook.availableCopies < 1) reasons.push("The selected book is unavailable.");
+            if (!issueDueDate.value || issueDueDate.value < issueBorrowDate.value) reasons.push("The due date must be on or after the borrow date.");
+
+            issueSummary.hidden = false;
+            issueSummary.replaceChildren();
+            const heading = document.createElement("strong");
+            heading.textContent = "Issue summary";
+            const summary = document.createElement("p");
+            summary.textContent = `${selectedIssueStudent ? selectedIssueStudent.name : "Student not selected"} · ${selectedIssueBook ? selectedIssueBook.title : "Book not selected"} · Borrowed ${issueBorrowDate.value ? formatDate(issueBorrowDate.value) : ""} · Due ${issueDueDate.value ? formatDate(issueDueDate.value) : "not set"}`;
+            const validation = document.createElement("p");
+            validation.textContent = reasons.length ? `Cannot issue: ${reasons.join(" ")}` : "Ready to confirm this issue.";
+            issueSummary.append(heading, summary, validation);
+            confirmIssue.disabled = reasons.length > 0;
+            issueMessage.classList.toggle("is-error", reasons.length > 0);
+            issueMessage.textContent = reasons.length ? reasons.join(" ") : "";
+        }
+
+        function makeTransactionNumber() {
+            circulationTransactionSequence += 1;
+            return `CEC-TX-${Date.now()}-${String(circulationTransactionSequence).padStart(2, "0")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+        }
+
+        function addActivityRow({ transaction, student, book, status }) {
+            const [transactionType, transactionId] = transaction.split(" · ");
+            transactionStore.add({
+                id: transactionId || makeTransactionNumber(),
+                transaction: transactionType,
+                borrowerName: student.name,
+                borrowerId: student.id,
+                item: book.title,
+                isbn: book.isbn,
+                status,
+                date: new Date().toISOString(),
+            });
+        }
+
+        function recordRenewalTransactions(request) {
+            if (!Array.isArray(request.books)) {
+                throw new Error("The shared renewal request must contain a list of books.");
+            }
+            request.books.forEach((book, index) => {
+                const sourceReference = `${request.reference}:${index + 1}`;
+                transactionStore.add({
+                    id: makeTransactionNumber(),
+                    sourceReference,
+                    transaction: "Renewal",
+                    borrowerName: request.studentName,
+                    borrowerId: request.studentId,
+                    item: book.title,
+                    status: "Renewed",
+                    date: request.respondedAt,
+                });
+            });
+        }
+
+        function confirmBookIssue() {
+            updateIssueSummary();
+            if (confirmIssue.disabled || !selectedIssueStudent || !selectedIssueBook) return;
+            const student = selectedIssueStudent;
+            const book = selectedIssueBook;
+            student.loans.push({
+                bookId: book.id,
+                accession: (book.accessions || [book.accession]).find((accession) => accession.toLowerCase() === issueBookSearch.value.trim().toLowerCase()) || book.accession,
+                borrowDate: issueBorrowDate.value,
+                dueDate: issueDueDate.value
+            });
+            book.availableCopies = Math.max(0, book.availableCopies - 1);
+            book.available = book.availableCopies > 0;
+            availableBookCount = Math.max(0, availableBookCount - 1);
+            activeLoanCount += 1;
+            activeLoansValue.textContent = activeLoanCount.toLocaleString("en-US");
+            updateBookCounts();
+            const transactionNumber = makeTransactionNumber();
+            addActivityRow({
+                transaction: `Book Checkout · ${transactionNumber}`,
+                student,
+                book,
+                status: "Checked Out",
+            });
+            refreshSearchOptions();
+            updateIssueSummary();
+            issueSummary.replaceChildren();
+            const completedHeading = document.createElement("strong");
+            completedHeading.textContent = "Issue confirmed";
+            const completedDetails = document.createElement("p");
+            completedDetails.textContent = `${book.title} issued to ${student.name}. Due ${formatDate(issueDueDate.value)}. Transaction number: ${transactionNumber}`;
+            issueSummary.append(completedHeading, completedDetails);
+            issueSummary.hidden = false;
+            issueMessage.classList.remove("is-error");
+            issueMessage.textContent = `Book issued successfully. Transaction number: ${transactionNumber}`;
+            confirmIssue.disabled = true;
+            actionMessage.textContent = `Issued ${book.title} to ${student.name}.`;
+        }
+
+        function updateReturnFine() {
+            if (!selectedReturnLoan || !selectedReturnStudent) return;
+            const fine = daysOverdue(selectedReturnLoan.dueDate) * 5;
+            returnFine.textContent = `Overdue by ${daysOverdue(selectedReturnLoan.dueDate)} day(s) · Fine: ₱${fine.toFixed(2)} (₱5 per day)`;
+        }
+
+        function renderReturnLoans(student, matchingAccession = "") {
+            selectedReturnStudent = student;
+            selectedReturnLoan = null;
+            returnLoanList.replaceChildren();
+            returnOptions.hidden = true;
+            confirmReturn.disabled = true;
+            if (!student) {
+                document.querySelector("#returnStudentDetails").textContent = "No matching student or current loan. Choose a student ID or book accession number.";
+                returnLoanList.innerHTML = '<p class="circulation-empty">No matching borrowed books found.</p>';
+                return;
+            }
+            const matchingLoans = student.loans.filter((loan) => {
+                const book = loanBook(loan);
+                return book && (
+                    !matchingAccession
+                    || (loan.accession || book.accession).toLowerCase() === matchingAccession.toLowerCase()
+                    || (book.accessions || [book.accession]).some((accession) => accession.toLowerCase() === matchingAccession.toLowerCase())
+                );
+            });
+            const studentDetails = document.querySelector("#returnStudentDetails");
+            studentDetails.replaceChildren();
+            const name = document.createElement("strong");
+            name.textContent = `${student.name} (${student.id})`;
+            const count = document.createElement("p");
+            count.textContent = `${student.course} · ${matchingLoans.length} matching book(s) on loan · Unpaid fines: ₱${student.unpaidFines.toFixed(2)}`;
+            studentDetails.append(name, count);
+            if (!matchingLoans.length) {
+                returnLoanList.innerHTML = '<p class="circulation-empty">This student has no current books matching that search.</p>';
+                return;
+            }
+            matchingLoans.forEach((loan, index) => {
+                const book = loanBook(loan);
+                const overdueDays = daysOverdue(loan.dueDate);
+                const label = document.createElement("label");
+                label.className = "circulation-loan";
+                const top = document.createElement("span");
+                top.className = "circulation-loan-top";
+                const info = document.createElement("span");
+                const title = document.createElement("strong");
+                title.textContent = book.title;
+                const metadata = document.createElement("span");
+                metadata.style.display = "block";
+                metadata.textContent = `Accession ${loan.accession || book.accession} · Borrowed ${formatDate(loan.borrowDate)} · Due ${formatDate(loan.dueDate)} · ${overdueDays ? `${overdueDays} day(s) overdue` : "Not overdue"}`;
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "selectedReturnLoan";
+                radio.value = String(index);
+                radio.setAttribute("aria-label", `Select ${book.title} for return`);
+                info.append(title, metadata);
+                top.append(info, radio);
+                label.append(top);
+                returnLoanList.append(label);
+                radio.addEventListener("change", () => {
+                    selectedReturnLoan = loan;
+                    returnOptions.hidden = false;
+                    confirmReturn.disabled = false;
+                    updateReturnFine();
+                });
+            });
+            document.querySelector("#returnCondition").value = "Good";
+            document.querySelector("#returnFineStatus").value = "Unpaid";
+            selectedReturnLoan = matchingLoans.length === 1 ? matchingLoans[0] : null;
+            if (selectedReturnLoan) {
+                returnLoanList.querySelector('input[type="radio"]').checked = true;
+                returnOptions.hidden = false;
+                confirmReturn.disabled = false;
+                updateReturnFine();
+            }
+        }
+
+        function findReturnMatch(query) {
+            const normalized = query.trim().toLowerCase();
+            if (!normalized) return { student: null, accession: "" };
+            const byId = sampleStudents.find((student) => student.id.toLowerCase() === normalized);
+            if (byId) return { student: byId, accession: "" };
+            for (const student of sampleStudents) {
+                const loan = student.loans.find((item) => {
+                    const book = loanBook(item);
+                    return book && (
+                        (item.accession || book.accession).toLowerCase() === normalized
+                        || (book.accessions || [book.accession]).some((accession) => accession.toLowerCase() === normalized)
+                    );
+                });
+                if (loan) return { student, accession: normalized };
+            }
+            return { student: null, accession: "" };
+        }
+
+        function confirmBookReturn() {
+            if (!selectedReturnStudent || !selectedReturnLoan) return;
+            const student = selectedReturnStudent;
+            const loan = selectedReturnLoan;
+            const book = loanBook(loan);
+            if (!book || !student.loans.includes(loan)) return;
+            const lateDays = daysOverdue(loan.dueDate);
+            const fineAmount = lateDays * 5;
+            const condition = document.querySelector("#returnCondition").value;
+            const fineStatus = document.querySelector("#returnFineStatus").value;
+            const transactionNumber = makeTransactionNumber();
+            student.loans.splice(student.loans.indexOf(loan), 1);
+            if (condition === "Good") book.availableCopies = Math.min(book.copiesTotal, book.availableCopies + 1);
+            if (condition === "Lost") book.copiesTotal = Math.max(0, book.copiesTotal - 1);
+            book.available = book.availableCopies > 0;
+            if (condition === "Good") availableBookCount += 1;
+            if (condition === "Lost") totalBookCount = Math.max(0, totalBookCount - 1);
+            updateBookCounts();
+            if (fineAmount > 0 && fineStatus === "Unpaid") student.unpaidFines += fineAmount;
+            activeLoanCount = Math.max(0, activeLoanCount - 1);
+            activeLoansValue.textContent = activeLoanCount.toLocaleString("en-US");
+            if (lateDays > 0) {
+                overdueReturnCount = Math.max(0, overdueReturnCount - 1);
+                overdueReturnsValue.textContent = overdueReturnCount.toLocaleString("en-US");
+            }
+            addActivityRow({
+                transaction: `${lateDays ? "Overdue Return" : "Book Return"} · ${transactionNumber}`,
+                student,
+                book,
+                status: lateDays ? "Overdue" : "Returned",
+            });
+            refreshSearchOptions();
+            const conditionNote = condition === "Good" ? "Book is available again." : `Book marked ${condition.toLowerCase()} and unavailable.`;
+            returnMessage.classList.remove("is-error");
+            returnMessage.textContent = `Book returned successfully. Transaction number: ${transactionNumber}. Fine ${fineStatus.toLowerCase()}: ₱${fineAmount.toFixed(2)}. ${conditionNote}`;
+            actionMessage.textContent = `Returned ${book.title} from ${student.name}.`;
+            renderStudentDetails(document.querySelector("#issueStudentDetails"), student);
+            if (issueStudentSearch.value.toLowerCase() === student.id.toLowerCase() || issueStudentSearch.value.toLowerCase() === student.name.toLowerCase()) {
+                updateIssueSummary();
+            }
+            const searchMatch = findReturnMatch(returnSearch.value);
+            renderReturnLoans(searchMatch.student, searchMatch.accession);
+            returnMessage.textContent = `Book returned successfully. Transaction number: ${transactionNumber}. Fine ${fineStatus.toLowerCase()}: ₱${fineAmount.toFixed(2)}. ${conditionNote}`;
+        }
+
+        function clearAddBookErrors() {
+            addBookForm.querySelectorAll(".add-book-error").forEach((element) => {
+                element.textContent = "";
+            });
+            addBookForm.querySelectorAll("[aria-invalid='true']").forEach((element) => {
+                element.removeAttribute("aria-invalid");
+            });
+        }
+
+        function setAddBookError(fieldId, message) {
+            document.querySelector(`#${fieldId}Error`).textContent = message;
+            document.querySelector(`#${fieldId}`).setAttribute("aria-invalid", "true");
+        }
+
+        function addBookFormIsDirty() {
+            const fields = [...addBookForm.querySelectorAll("input:not([type='file']), select, textarea")];
+            return newBookCover.files.length > 0 || fields.some((field) => {
+                if (field.tagName === "SELECT") {
+                    const defaultOption = field.querySelector("option[selected]");
+                    return field.value !== (defaultOption ? defaultOption.value : "");
+                }
+                return field.value !== field.defaultValue;
+            });
+        }
+
+        function resetAddBookForm() {
+            addBookForm.reset();
+            clearAddBookErrors();
+            duplicateIsbnPrompt.hidden = true;
+            unsavedBookPrompt.hidden = true;
+            pendingDuplicateIsbn = null;
+            newBookCoverName.textContent = "No cover selected. The placeholder stays blank in this demo.";
+        }
+
+        function closeAddBookDialog() {
+            addBookModal.hidden = true;
+            document.body.style.overflow = "";
+            duplicateIsbnPrompt.hidden = true;
+            unsavedBookPrompt.hidden = true;
+            pendingDuplicateIsbn = null;
+            if (lastAddBookFocus && typeof lastAddBookFocus.focus === "function") lastAddBookFocus.focus();
+        }
+
+        function requestCloseAddBook() {
+            duplicateIsbnPrompt.hidden = true;
+            pendingDuplicateIsbn = null;
+            if (addBookFormIsDirty()) {
+                unsavedBookPrompt.hidden = false;
+                document.querySelector("#keepBookEditing").focus();
+                return;
+            }
+            closeAddBookDialog();
+        }
+
+        function openAddBookDialog() {
+            lastAddBookFocus = document.activeElement;
+            addBookModal.hidden = false;
+            document.body.style.overflow = "hidden";
+            duplicateIsbnPrompt.hidden = true;
+            unsavedBookPrompt.hidden = true;
+            addBookSuccess.textContent = "";
+            addBookDialog.focus();
+        }
+
+        function validateAddBookForm() {
+            clearAddBookErrors();
+            duplicateIsbnPrompt.hidden = true;
+            const data = {
+                title: document.querySelector("#newBookTitle").value.trim(),
+                author: document.querySelector("#newBookAuthor").value.trim(),
+                isbn: document.querySelector("#newBookIsbn").value.trim(),
+                accession: document.querySelector("#newBookAccession").value.trim(),
+                category: document.querySelector("#newBookCategory").value,
+                publisher: document.querySelector("#newBookPublisher").value.trim(),
+                year: document.querySelector("#newBookYear").value.trim(),
+                copies: document.querySelector("#newBookCopies").value.trim(),
+                shelf: document.querySelector("#newBookShelf").value.trim(),
+                description: document.querySelector("#newBookDescription").value.trim(),
+                coverFile: newBookCover.files[0] || null
+            };
+            let isValid = true;
+            if (!data.title) {
+                setAddBookError("newBookTitle", "Book title is required.");
+                isValid = false;
+            }
+            if (!data.author) {
+                setAddBookError("newBookAuthor", "Author is required.");
+                isValid = false;
+            }
+            if (data.isbn && !/^(?:\d{10}|\d{13})$/.test(data.isbn)) {
+                setAddBookError("newBookIsbn", "Enter an ISBN with exactly 10 or 13 digits.");
+                isValid = false;
+            }
+            if (!data.accession) {
+                setAddBookError("newBookAccession", "Accession number is required.");
+                isValid = false;
+            } else if (sampleBooks.some((book) => (
+                (book.accessions || [book.accession]).some((accession) => accession.toLowerCase() === data.accession.toLowerCase())
+            ))) {
+                setAddBookError("newBookAccession", "This accession number is already in use.");
+                isValid = false;
+            }
+            if (data.category && !["Filipiniana", "Reference", "Textbook", "Fiction", "Periodical", "Thesis"].includes(data.category)) {
+                setAddBookError("newBookCategory", "Choose a listed category.");
+                isValid = false;
+            }
+            if (data.year && (!/^\d{1,4}$/.test(data.year) || Number(data.year) > new Date().getFullYear() || Number(data.year) < 1)) {
+                setAddBookError("newBookYear", "Enter a valid publication year that is not in the future.");
+                isValid = false;
+            }
+            if (!/^\d+$/.test(data.copies) || !Number.isSafeInteger(Number(data.copies)) || Number(data.copies) < 1) {
+                setAddBookError("newBookCopies", "Enter a whole number of copies (at least 1).");
+                isValid = false;
+            }
+            if (data.coverFile) {
+                const hasImageExtension = /\.(jpe?g|png)$/i.test(data.coverFile.name);
+                const hasImageMime = !data.coverFile.type || ["image/jpeg", "image/png"].includes(data.coverFile.type);
+                if (!hasImageExtension || !hasImageMime) {
+                    setAddBookError("newBookCover", "Choose a JPG or PNG image.");
+                    isValid = false;
+                } else if (data.coverFile.size > 5 * 1024 * 1024) {
+                    setAddBookError("newBookCover", "The cover image must be 5 MB or smaller.");
+                    isValid = false;
+                }
+            }
+            return isValid ? data : null;
+        }
+
+        function findDuplicateIsbn(isbn) {
+            if (!isbn) return null;
+            return sampleBooks.find((book) => book.isbn === isbn) || null;
+        }
+
+        function saveBookRecord(data, duplicateBook, mode) {
+            // Production must enforce the admin role and save the book, copy counts, and cover on the server.
+            const copies = Number(data.copies);
+            if (duplicateBook) {
+                duplicateBook.copiesTotal += copies;
+                duplicateBook.availableCopies += copies;
+                duplicateBook.available = duplicateBook.availableCopies > 0;
+                duplicateBook.accessions.push(data.accession);
+            } else {
+                newBookSequence += 1;
+                sampleBooks.push({
+                    id: `catalog-book-${Date.now()}-${newBookSequence}`,
+                    title: data.title,
+                    author: data.author,
+                    isbn: data.isbn,
+                    accession: data.accession,
+                    accessions: [data.accession],
+                    category: data.category,
+                    publisher: data.publisher,
+                    yearPublished: data.year ? Number(data.year) : null,
+                    shelfLocation: data.shelf,
+                    description: data.description,
+                    coverName: data.coverFile ? data.coverFile.name : "",
+                    copiesTotal: copies,
+                    availableCopies: copies,
+                    available: true
+                });
+            }
+            totalBookCount += copies;
+            availableBookCount += copies;
+            updateBookCounts();
+            refreshSearchOptions();
+            const successText = duplicateBook
+                ? `Book added successfully. Added ${copies} available copies to "${duplicateBook.title}".`
+                : `Book added successfully. "${data.title}" is Available.`;
+            actionMessage.textContent = successText;
+            if (mode === "another") {
+                resetAddBookForm();
+                addBookSuccess.textContent = successText;
+                document.querySelector("#newBookTitle").focus();
+            } else {
+                resetAddBookForm();
+                closeAddBookDialog();
+            }
+        }
+
+        function handleAddBookSave(mode) {
+            addBookSuccess.textContent = "";
+            const data = validateAddBookForm();
+            if (!data) return;
+            const duplicateBook = findDuplicateIsbn(data.isbn);
+            if (duplicateBook) {
+                pendingDuplicateIsbn = { book: duplicateBook, data };
+                pendingAddBookSaveMode = mode;
+                document.querySelector("#duplicateIsbnMessage").textContent =
+                    `ISBN ${data.isbn} already belongs to "${duplicateBook.title}" by ${duplicateBook.author}. Add ${data.copies} more copies to that existing book? The new title and author fields will not replace the existing record.`;
+                duplicateIsbnPrompt.hidden = false;
+                document.querySelector("#confirmAddCopies").focus();
+                return;
+            }
+            saveBookRecord(data, null, mode);
+        }
+
+        function confirmDuplicateIsbnCopies() {
+            if (!pendingDuplicateIsbn) return;
+            const pending = pendingDuplicateIsbn;
+            const data = validateAddBookForm();
+            if (!data) return;
+            if (findDuplicateIsbn(data.isbn) !== pending.book || data.isbn !== pending.data.isbn) {
+                pendingDuplicateIsbn = null;
+                duplicateIsbnPrompt.hidden = true;
+                handleAddBookSave(pendingAddBookSaveMode);
+                return;
+            }
+            saveBookRecord(data, pending.book, pendingAddBookSaveMode);
+        }
+
+        openAddBook.addEventListener("click", openAddBookDialog);
+        closeAddBook.addEventListener("click", requestCloseAddBook);
+        cancelAddBook.addEventListener("click", requestCloseAddBook);
+        document.querySelector("#discardBookChanges").addEventListener("click", () => {
+            resetAddBookForm();
+            closeAddBookDialog();
+        });
+        document.querySelector("#keepBookEditing").addEventListener("click", () => {
+            unsavedBookPrompt.hidden = true;
+            cancelAddBook.focus();
+        });
+        document.querySelector("#confirmAddCopies").addEventListener("click", confirmDuplicateIsbnCopies);
+        document.querySelector("#cancelAddCopies").addEventListener("click", () => {
+            duplicateIsbnPrompt.hidden = true;
+            pendingDuplicateIsbn = null;
+            document.querySelector("#newBookIsbn").focus();
+        });
+        addBookForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            handleAddBookSave("close");
+        });
+        document.querySelector("#saveAndAddAnother").addEventListener("click", () => handleAddBookSave("another"));
+        newBookCover.addEventListener("change", () => {
+            const file = newBookCover.files[0];
+            newBookCoverName.textContent = file
+                ? `${file.name} selected. The cover placeholder remains blank in this demo.`
+                : "No cover selected. The placeholder stays blank in this demo.";
+            addBookSuccess.textContent = "";
+        });
+        addBookForm.querySelectorAll("input, select, textarea").forEach((field) => {
+            field.addEventListener("input", () => {
+                const error = document.querySelector(`#${field.id}Error`);
+                if (error) {
+                    error.textContent = "";
+                    field.removeAttribute("aria-invalid");
+                }
+                addBookSuccess.textContent = "";
+                if (field.id !== "newBookCover") {
+                    duplicateIsbnPrompt.hidden = true;
+                    pendingDuplicateIsbn = null;
+                }
+            });
+            field.addEventListener("change", () => {
+                const error = document.querySelector(`#${field.id}Error`);
+                if (error) {
+                    error.textContent = "";
+                    field.removeAttribute("aria-invalid");
+                }
+            });
+        });
+        addBookModal.addEventListener("click", (event) => {
+            if (event.target === addBookModal) requestCloseAddBook();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (addBookModal.hidden) return;
+            if (event.key === "Escape") {
+                requestCloseAddBook();
+            } else if (event.key === "Tab") {
+                const focusable = [...addBookDialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')].filter((element) => !element.closest("[hidden]"));
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        openCirculation.addEventListener("click", openCirculationDialog);
+        closeCirculation.addEventListener("click", closeCirculationDialog);
+        circulationModal.addEventListener("click", (event) => {
+            if (event.target === circulationModal) closeCirculationDialog();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (circulationModal.hidden) return;
+            if (event.key === "Escape") {
+                closeCirculationDialog();
+            } else if (event.key === "Tab") {
+                const focusable = [...circulationDialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)')].filter((element) => !element.closest("[hidden]"));
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+        issueTab.addEventListener("click", () => setCirculationTab("issue"));
+        returnTab.addEventListener("click", () => setCirculationTab("return"));
+        issueTab.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowRight") setCirculationTab("return");
+        });
+        returnTab.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") setCirculationTab("issue");
+        });
+        [issueStudentSearch, issueBookSearch, issueDueDate].forEach((input) => {
+            input.addEventListener("input", updateIssueSummary);
+            input.addEventListener("change", updateIssueSummary);
+        });
+        confirmIssue.addEventListener("click", confirmBookIssue);
+        returnSearch.addEventListener("input", () => {
+            const match = findReturnMatch(returnSearch.value);
+            renderReturnLoans(match.student, match.accession);
+            returnMessage.textContent = "";
+        });
+        document.querySelector("#returnFineStatus").addEventListener("change", updateReturnFine);
+        document.querySelector("#returnCondition").addEventListener("change", updateReturnFine);
+        confirmReturn.addEventListener("click", confirmBookReturn);
+
+        sampleStudents.find((student) => student.id === "2023-0892").loans.push({
+            bookId: "python", borrowDate: dateOffset(-3), dueDate: dateOffset(4)
+        });
+        sampleStudents.find((student) => student.id === "2021-0561").loans.push({
+            bookId: "engineering", borrowDate: dateOffset(-14), dueDate: dateOffset(-3)
+        });
+        sampleStudents.find((student) => student.id === "2022-0312").loans.push({
+            bookId: "literature", borrowDate: dateOffset(-17), dueDate: dateOffset(-5)
+        });
+        sampleStudents.find((student) => student.id === "2022-0481").loans.push(
+            { bookId: "data-structures", borrowDate: dateOffset(-5), dueDate: dateOffset(2) },
+            { bookId: "biology", borrowDate: dateOffset(-12), dueDate: dateOffset(5) }
+        );
+        sampleStudents.find((student) => student.id === "2020-0100").loans.push(
+            { bookId: "databases", borrowDate: dateOffset(-10), dueDate: dateOffset(2) },
+            { bookId: "web-development", borrowDate: dateOffset(-8), dueDate: dateOffset(4) },
+            { bookId: "networking", borrowDate: dateOffset(-6), dueDate: dateOffset(6) }
+        );
+        ["python", "engineering", "literature", "data-structures", "biology", "databases", "web-development", "networking"].forEach((bookId) => {
+            sampleBooks.find((book) => book.id === bookId).available = false;
+        });
+        sampleBooks.forEach((book) => {
+            book.accessions = [book.accession];
+            book.copiesTotal = 1;
+            book.availableCopies = book.available ? 1 : 0;
+        });
+        refreshSearchOptions();
+    })();
+</script>
+{% endblock %}
+
+{% block site_footer %}
+<footer class="admin-footer" id="adminFooter">
+    <p class="admin-footer-copy">© Cebu Eastern College Library. All Rights Reserved. | Leon Kilat St., Cebu City, Philippines</p>
+    <nav class="admin-footer-nav" aria-label="Admin footer links">
+        <div class="admin-footer-group">
+            <strong>Dashboard</strong>
+            <a href="{% url 'admin_home' %}">Admin Home</a>
+            <a href="#activity">Recent Activity</a>
+        </div>
+        <div class="admin-footer-group">
+            <strong>Catalog Management</strong>
+            <a href="{% url 'coming_soon' 'catalog' %}">Browse Catalog</a>
+            <a href="{% url 'register_student' %}">Account Management</a>
+        </div>
+        <div class="admin-footer-group">
+            <strong>Quick Links</strong>
+            <a href="#inventoryTasks">Inventory Alerts</a>
+            <a href="#reservations">Reservations</a>
+        </div>
+    </nav>
+    <div class="admin-socials" aria-label="Social media">
+        <span class="admin-social-icon" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.2V13H10v8h3.4Z"/></svg>
+        </span>
+        <span class="admin-social-icon" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.8" r="1" fill="currentColor"/></svg>
+        </span>
+        <span class="admin-social-icon" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 7.1a2.6 2.6 0 0 0-1.8-1.8C17.8 4.9 12 4.9 12 4.9s-5.8 0-7.4.4a2.6 2.6 0 0 0-1.8 1.8A27 27 0 0 0 2.4 12c0 1.7.1 3.3.4 4.9a2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.4.4 7.4.4s5.8 0 7.4-.4a2.6 2.6 0 0 0 1.8-1.8c.3-1.6.4-3.2.4-4.9s-.1-3.3-.4-4.9ZM10 15.2V8.8l5.6 3.2-5.6 3.2Z"/></svg>
+        </span>
+    </div>
+</footer>
+{% endblock %}

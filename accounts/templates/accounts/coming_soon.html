@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ title }} | CEC Library{% endblock %}
+{% block body_class %}coming-soon-page{% endblock %}
+{% block content %}
+<section class="coming-soon-card" aria-labelledby="comingSoonTitle">
+    <p class="eyebrow">CEC LIBRARY</p>
+    <h1 id="comingSoonTitle">{{ title }} Coming Soon</h1>
+    <p>This section is not available yet.</p>
+    <a class="button" href="{{ dashboard_url }}">Back</a>
+</section>
+{% endblock %}

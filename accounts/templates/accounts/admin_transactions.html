@@ -1,0 +1,224 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block title %}All Transactions | CEC Library{% endblock %}
+{% block body_class %}admin-transactions-page{% endblock %}
+{% block stylesheet %}
+    <link rel="stylesheet" href="{% static 'accounts/css/admin.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+
+{% endblock %}
+
+{% block site_header %}
+<header class="transactions-header">
+    <a class="transactions-brand" href="{% url 'admin_home' %}" aria-label="Cebu Eastern College Library admin dashboard">
+        <span class="transactions-logo" aria-hidden="true"></span>
+        <span class="transactions-brand-copy">
+            <strong>CEBU EASTERN COLLEGE</strong>
+            <span>LIBRARY</span>
+        </span>
+    </a>
+    <a class="transactions-back" href="{% url 'admin_home' %}">Back to Dashboard</a>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="transactions-main">
+    <section class="transactions-panel" aria-labelledby="transactionsTitle">
+        <div class="transactions-heading">
+            <div>
+                <p class="transactions-eyebrow">CIRCULATION HISTORY</p>
+                <h1 id="transactionsTitle">All Transactions</h1>
+            </div>
+            <span class="transactions-total" id="transactionsTotal" aria-live="polite">Loading transaction total...</span>
+        </div>
+        <form class="transactions-filters" id="transactionsFilterForm">
+            <div class="transactions-field transactions-search-field">
+                <label for="transactionSearch">Search</label>
+                <input id="transactionSearch" type="search" placeholder="Student name, ID, or book title">
+            </div>
+            <div class="transactions-field">
+                <label for="transactionTypeFilter">Type</label>
+                <select id="transactionTypeFilter">
+                    <option value="">All types</option>
+                    <option>Book Checkout</option>
+                    <option>Book Return</option>
+                    <option>Renewal</option>
+                    <option>Overdue Return</option>
+                </select>
+            </div>
+            <div class="transactions-field">
+                <label for="transactionStatusFilter">Status</label>
+                <select id="transactionStatusFilter">
+                    <option value="">All statuses</option>
+                    <option>Returned</option>
+                    <option>Checked Out</option>
+                    <option>Renewed</option>
+                    <option>Overdue</option>
+                </select>
+            </div>
+            <div class="transactions-field">
+                <label for="transactionDateFrom">From date</label>
+                <input id="transactionDateFrom" type="date">
+            </div>
+            <div class="transactions-field">
+                <label for="transactionDateTo">To date</label>
+                <input id="transactionDateTo" type="date">
+            </div>
+            <button class="transactions-search-button" type="submit">Search</button>
+        </form>
+
+        <div class="transactions-table-wrap" id="transactionsTableWrap">
+            <table class="transactions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Transaction</th>
+                        <th scope="col">Borrower (name and ID)</th>
+                        <th scope="col">Item</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTableBody"></tbody>
+            </table>
+        </div>
+        <p class="transactions-empty" id="transactionsEmpty" hidden>No transactions found</p>
+        <div class="transactions-pagination">
+            <span class="transactions-range" id="transactionsRange" aria-live="polite"></span>
+            <div class="transactions-pagination-controls">
+                <button class="transactions-page-button" id="transactionsPrevious" type="button">Previous</button>
+                <span class="transactions-page-number" id="transactionsPageNumber" aria-live="polite"></span>
+                <button class="transactions-page-button" id="transactionsNext" type="button">Next</button>
+            </div>
+        </div>
+    </section>
+</div>
+<script src="{% static 'accounts/js/admin-transactions.js' %}"></script>
+<script>
+    (() => {
+        const transactionStore = window.CecLibraryTransactions;
+        const form = document.querySelector("#transactionsFilterForm");
+        const search = document.querySelector("#transactionSearch");
+        const typeFilter = document.querySelector("#transactionTypeFilter");
+        const statusFilter = document.querySelector("#transactionStatusFilter");
+        const dateFrom = document.querySelector("#transactionDateFrom");
+        const dateTo = document.querySelector("#transactionDateTo");
+        const tableBody = document.querySelector("#transactionsTableBody");
+        const tableWrap = document.querySelector("#transactionsTableWrap");
+        const empty = document.querySelector("#transactionsEmpty");
+        const total = document.querySelector("#transactionsTotal");
+        const range = document.querySelector("#transactionsRange");
+        const previous = document.querySelector("#transactionsPrevious");
+        const next = document.querySelector("#transactionsNext");
+        const pageNumber = document.querySelector("#transactionsPageNumber");
+        const pageSize = 10;
+        let currentPage = 1;
+
+        function localDateValue(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function displayDate(value) {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? value
+                : date.toLocaleString("en-PH", {
+                    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+                });
+        }
+
+        function filteredRecords() {
+            const query = search.value.trim().toLocaleLowerCase();
+            const from = dateFrom.value;
+            const to = dateTo.value;
+            return transactionStore.list().filter((record) => {
+                const searchable = `${record.borrowerName} ${record.borrowerId} ${record.item}`.toLocaleLowerCase();
+                const recordDate = localDateValue(new Date(record.date));
+                return (!query || searchable.includes(query))
+                    && (!typeFilter.value || record.transaction === typeFilter.value)
+                    && (!statusFilter.value || record.status === statusFilter.value)
+                    && (!from || recordDate >= from)
+                    && (!to || recordDate <= to);
+            });
+        }
+
+        function createCell(row, value, className = "") {
+            const cell = document.createElement("td");
+            if (className) cell.className = className;
+            cell.textContent = value;
+            row.append(cell);
+            return cell;
+        }
+
+        function render() {
+            const allRecords = filteredRecords();
+            const pageCount = Math.ceil(allRecords.length / pageSize);
+            currentPage = pageCount ? Math.min(currentPage, pageCount) : 1;
+            const start = (currentPage - 1) * pageSize;
+            const pageRecords = allRecords.slice(start, start + pageSize);
+            tableBody.replaceChildren();
+            pageRecords.forEach((record) => {
+                const row = document.createElement("tr");
+                const transactionCell = document.createElement("td");
+                const transactionName = document.createElement("strong");
+                transactionName.textContent = record.transaction;
+                const transactionId = document.createElement("small");
+                transactionId.textContent = record.id;
+                transactionCell.append(transactionName, transactionId);
+                const borrowerCell = document.createElement("td");
+                const borrowerName = document.createElement("strong");
+                borrowerName.textContent = record.borrowerName;
+                const borrowerId = document.createElement("small");
+                borrowerId.textContent = record.borrowerId;
+                borrowerCell.append(borrowerName, borrowerId);
+                const itemCell = document.createElement("td");
+                itemCell.textContent = record.item;
+                row.append(transactionCell, borrowerCell, itemCell);
+                const statusCell = document.createElement("td");
+                const badge = document.createElement("span");
+                badge.className = `transaction-status transaction-status-${record.status.toLowerCase().replace(/ /g, "-")}`;
+                badge.textContent = record.status;
+                statusCell.append(badge);
+                row.append(statusCell);
+                createCell(row, displayDate(record.date));
+                tableBody.append(row);
+            });
+            tableWrap.hidden = allRecords.length === 0;
+            empty.hidden = allRecords.length > 0;
+            total.textContent = `${transactionStore.count().toLocaleString("en-US")} total transactions`;
+            range.textContent = allRecords.length
+                ? `Showing ${start + 1}–${Math.min(start + pageSize, allRecords.length)} of ${allRecords.length}`
+                : "Showing 0 transactions";
+            pageNumber.textContent = pageCount ? `Page ${currentPage} of ${pageCount}` : "Page 0 of 0";
+            previous.disabled = currentPage <= 1 || pageCount === 0;
+            next.disabled = currentPage >= pageCount || pageCount === 0;
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            currentPage = 1;
+            render();
+        });
+        [typeFilter, statusFilter, dateFrom, dateTo].forEach((filter) => {
+            filter.addEventListener("change", () => {
+                currentPage = 1;
+                render();
+            });
+        });
+        previous.addEventListener("click", () => {
+            currentPage = Math.max(1, currentPage - 1);
+            render();
+        });
+        next.addEventListener("click", () => {
+            currentPage += 1;
+            render();
+        });
+        window.addEventListener("cec-transactions-updated", render);
+        render();
+    })();
+</script>
+{% endblock %}
